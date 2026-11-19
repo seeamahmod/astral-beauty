@@ -1,0 +1,179 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens — mirror the "Astrá Tokens" variable collection and text styles in Figma.
+ * Every colour, space, radius, size and type value used by the site lives here.
+ */
+@theme {
+  /* Font */
+  --font-sans: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Colour */
+  --color-brand-900: #453030;
+  --color-brand-700: #634545;
+  --color-brand-300: #cab4b4;
+  --color-brand-200: #dfd2d2;
+  --color-brand-100: #ebe0e0;
+  --color-surface-50: #fbf9f9;
+  --color-surface-shade: #fafafa;
+  --color-ink-900: #2a2a2a;
+  --color-topbar-text: #d5c3c3;
+  --color-text-muted: rgb(69 48 48 / 0.75);
+  --color-ink-muted: rgb(42 42 42 / 0.75);
+  --color-ink-soft: rgb(42 42 42 / 0.5);
+  --color-on-dark-muted: rgb(255 255 255 / 0.75);
+  --color-scrim: rgb(0 0 0 / 0.27);
+  --color-success: #2f7a4f;
+  --color-error: #b3261e;
+
+  /* Spacing (Figma: space/*) */
+  --spacing-gutter: 60px;
+  --spacing-section-y: 120px;
+
+  /* Radius (Figma: radius/*) */
+  --radius-social: 20px;
+  --radius-fav: 23px;
+  --radius-pill: 26px;
+
+  /* Sizes (Figma: size/*) */
+  --container-site: 1320px;
+
+  /* Type scale (Figma: text/size/*) */
+  --text-display-xl: 80px;
+  --text-display-md: 64px;
+  --text-headline-lg: 48px;
+  --text-headline-sm: 40px;
+  --text-subtitle: 32px;
+  --text-paragraph-lg: 24px;
+  --text-paragraph-sm: 20px;
+  --text-eyebrow: 18px;
+  --text-body-md: 16px;
+  --text-caption: 14px;
+
+  /* Tracking (Figma: text/tracking/*) */
+  --tracking-display: -1.8px;
+  --tracking-headline: -1.5px;
+  --tracking-button: -0.27px;
+  --tracking-body: -0.08px;
+
+  /* Motion (Figma: motion/*) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+:root {
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-60: 60px;
+  --space-120: 120px;
+  --size-topbar: 44px;
+  --size-nav: 80px;
+  --size-button: 56px;
+  --motion-fast: 200ms;
+  --motion-base: 400ms;
+  --motion-slow: 800ms;
+  color-scheme: light;
+}
+
+@layer base {
+  html, body {
+    overflow-x: clip;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white font-sans text-brand-900 antialiased;
+    font-feature-settings: 'ss01';
+  }
+  ::selection {
+    background: var(--color-brand-900);
+    color: var(--color-brand-100);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-900);
+    outline-offset: 3px;
+  }
+  img {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * Text styles — one class per Figma text style. Responsive steps shrink
+ * the display sizes on tablet and phone.
+ */
+
+@utility container-site { @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8 min-[1366px]:px-0; }
+@utility section-y { @apply py-16 md:py-24 xl:py-section-y; }
+@utility t-display-xl { @apply text-[44px] leading-[1.05] font-medium tracking-[-1.2px] capitalize sm:text-[60px] lg:text-display-xl lg:leading-[88px] lg:tracking-display; }
+@utility t-display-md { @apply text-[38px] leading-[1.1] font-medium tracking-[-1px] capitalize sm:text-[52px] lg:text-display-md lg:leading-[70px] lg:tracking-display; }
+@utility t-headline-lg { @apply text-[32px] leading-[1.15] font-medium tracking-[-1px] capitalize md:text-[40px] xl:text-headline-lg xl:leading-[58px] xl:tracking-headline; }
+@utility t-headline-sm { @apply text-[28px] leading-[1.2] font-medium tracking-[-1px] md:text-headline-sm md:leading-[48px] md:tracking-headline; }
+@utility t-stat { @apply text-[32px] leading-none font-medium tracking-[-0.2px] md:text-headline-sm; }
+@utility t-subtitle { @apply text-[22px] leading-[1.35] font-medium tracking-[-0.16px] md:text-[26px] xl:text-subtitle; }
+@utility t-paragraph-lg { @apply text-[18px] leading-[28px] md:text-paragraph-lg md:leading-[32px]; }
+@utility t-title-card { @apply text-[20px] leading-none font-medium tracking-[-0.12px] md:text-paragraph-lg; }
+@utility t-paragraph-sm { @apply text-[18px] leading-[26px] md:text-paragraph-sm md:leading-[28px]; }
+@utility t-title-product { @apply text-[18px] leading-none font-medium tracking-[-0.1px] md:text-paragraph-sm; }
+@utility t-body-lg { @apply text-[17px] leading-[1.45] tracking-[-0.1px] md:text-paragraph-sm; }
+@utility t-eyebrow { @apply text-[15px] leading-[1.35] font-medium tracking-[-0.09px] uppercase md:text-eyebrow; }
+@utility t-button-lg { @apply text-[15px] leading-[18px] font-medium tracking-button uppercase md:text-eyebrow; }
+@utility t-body-md { @apply text-body-md leading-6; }
+@utility t-button-md { @apply text-body-md leading-4 font-medium tracking-[-0.24px] capitalize; }
+@utility t-caption { @apply text-caption leading-none font-medium tracking-[-0.07px] uppercase; }
+
+/* Buttons (Figma: 56px tall, 34px side padding) */
+@utility btn { @apply relative inline-flex h-14 items-center justify-center gap-2.5 overflow-hidden px-8 whitespace-nowrap transition-colors duration-300 select-none disabled:cursor-not-allowed disabled:opacity-60 md:px-[34px]; }
+@utility btn-soft { @apply btn t-button-lg bg-brand-200 text-brand-900 hover:bg-brand-900 hover:text-white; }
+@utility btn-dark { @apply btn t-button-md bg-brand-900 text-white hover:bg-brand-700; }
+@utility btn-outline { @apply btn t-button-lg border border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white; }
+
+@utility field { @apply h-14 w-full border border-transparent bg-white px-5 text-[17px] text-brand-900 outline-none transition-colors placeholder:text-text-muted focus:border-brand-900 aria-[invalid=true]:border-error; }
+@utility field-label { @apply mb-2 block text-[15px] font-medium text-brand-900; }
+@utility field-error { @apply mt-1.5 text-[14px] text-error; }
+
+@layer components {
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--motion-base) var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    .link-underline:hover { background-size: 100% 1px; }
+  }
+  .prose-astra p { @apply mb-5 t-body-lg text-ink-muted; }
+  .prose-astra h2 { @apply mt-10 mb-4 t-headline-sm text-brand-900; }
+  .prose-astra h3 { @apply mt-8 mb-3 t-title-card text-brand-900; }
+  .prose-astra ul { @apply mb-5 list-disc space-y-2 pl-6 t-body-lg text-ink-muted; }
+  .prose-astra blockquote { @apply my-8 border-l-2 border-brand-900 pl-6 t-subtitle text-brand-900; }
+  .prose-astra a { @apply underline underline-offset-4; }
+}
+
+/* Utility for hiding scrollbars on horizontal rails */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}

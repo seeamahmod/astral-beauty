@@ -1,0 +1,77 @@
+import { Link } from 'react-router-dom'
+import { useDocumentTitle } from '../lib/utils.js'
+import { Breadcrumbs } from '../components/PageHero.jsx'
+import { Reveal, SplitWords } from '../components/motion.jsx'
+
+const UPDATED = 'November 1, 2026'
+
+const PAGES = {
+  privacy: {
+    title: 'Privacy Policy',
+    sections: [
+      ['What we collect', ['When you place an order, our payment partners (Stripe and PayPal) collect your name, shipping address and payment details on their own secure pages. We receive your email, order contents and shipping address to fulfil your order. We never receive or store your full card number.']],
+      ['Contact and newsletter', ['If you contact us or join our newsletter, we store your name, email and message only to reply to you or send the updates you asked for. You can unsubscribe at any time from any email.']],
+      ['Cookies and storage', ['We do not use advertising or tracking cookies. Your bag and wishlist are saved in your own browser’s local storage so they persist between visits; they never leave your device until you check out.']],
+      ['Your rights', ['You may request access to, correction of, or deletion of your personal data at any time by emailing hello@astrabeauty.com. We respond within 30 days.']],
+      ['Security', ['All traffic is encrypted with HTTPS and protected by strict security headers, including a Content Security Policy. Access to customer data is limited to the team members who need it to fulfil orders.']],
+    ],
+  },
+  terms: {
+    title: 'Terms & Conditions',
+    sections: [
+      ['Using this site', ['By using astrabeauty.com you agree to these terms. Content on this site is provided for general information and may change without notice.']],
+      ['Orders and pricing', ['All prices are in US dollars and include applicable discounts. Prices are verified on our servers at checkout. We reserve the right to cancel orders affected by obvious pricing errors and will refund you in full.']],
+      ['Payments', ['Payments are processed securely by Stripe and PayPal. Your order is confirmed once payment is authorised.']],
+      ['Product use', ['Please read ingredient lists before use and perform a patch test. Discontinue use if irritation occurs. Our products are for external use only.']],
+      ['Liability', ['To the extent permitted by law, our liability for any claim is limited to the value of the order in question.']],
+    ],
+  },
+  shipping: {
+    title: 'Shipping & Returns',
+    sections: [
+      ['Shipping', ['Orders ship within 24 hours on business days from our studio.', 'Free worldwide shipping on orders over $50 USD; a flat $5.95 applies otherwise.', 'Standard delivery takes 3–7 business days. A tracking link is emailed as soon as your parcel ships.']],
+      ['Returns', ['Unopened products may be returned within 14 days of delivery for a full refund.', 'If an opened product doesn’t suit your skin, contact us within 14 days — we’ll offer an exchange or store credit.']],
+      ['Refunds', ['Refunds are issued to your original payment method within 5 business days of receiving your return.']],
+      ['Damaged items', ['If anything arrives damaged, email a photo to hello@astrabeauty.com within 7 days and we’ll send a replacement at no cost.']],
+    ],
+  },
+  license: {
+    title: 'License',
+    sections: [
+      ['Website code', ['The source code of this website is released under the MIT License. Copyright (c) 2026 Seeam Ahmod.']],
+      ['Photography', ['Home-page photography is part of the Astrá design. Inner-page photography is used under the Unsplash License, which allows free commercial and non-commercial use.']],
+      ['Icons and type', ['Icons are from the Nucleo icon library, used under the Nucleo license. The typeface is Inter Tight, licensed under the SIL Open Font License 1.1.']],
+      ['Trademarks', ['“Astrá” and the Astrá wordmark are used for demonstration purposes in this project.']],
+    ],
+  },
+}
+
+export default function Legal({ page }) {
+  const data = PAGES[page]
+  useDocumentTitle(data.title)
+  return (
+    <section className="bg-white pt-10 pb-16 md:pt-14 md:pb-24">
+      <div className="container-site">
+        <Breadcrumbs items={[[data.title]]} />
+        <SplitWords as="h1" inView={false} text={data.title} className="mt-6 t-display-md" />
+        <p className="mt-4 text-[15px] text-text-muted">Last updated {UPDATED}</p>
+        <div className="mt-12 grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-20">
+          <nav aria-label="Legal pages" className="flex flex-wrap gap-2 lg:sticky lg:top-28 lg:flex-col lg:self-start">
+            {Object.entries(PAGES).map(([key, p]) => (
+              <Link key={key} to={`/${key}`} className={`px-4 py-3 text-[15px] font-medium ${key === page ? 'bg-brand-900 text-white' : 'bg-surface-50 hover:bg-brand-100'}`}>{p.title}</Link>
+            ))}
+          </nav>
+          <div className="prose-astra max-w-[760px]">
+            {data.sections.map(([h, paras]) => (
+              <Reveal key={h} amount={0.2}>
+                <h2>{h}</h2>
+                {paras.map((t) => <p key={t}>{t}</p>)}
+              </Reveal>
+            ))}
+            <p>Questions? <Link to="/contact">Contact our team</Link>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

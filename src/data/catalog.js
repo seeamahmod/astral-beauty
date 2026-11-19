@@ -1,0 +1,108 @@
+// Product catalog — pure data, shared by the browser and the /api functions.
+// Prices are in US cents. The checkout API always re-prices from this file, so the
+// browser can never change what a customer is charged.
+
+export const CATEGORIES = [
+  { id: 'makeup', name: 'Makeup' },
+  { id: 'skincare', name: 'Skincare' },
+  { id: 'lips', name: 'Lips' },
+  { id: 'tools', name: 'Tools' },
+]
+
+export const CATALOG = [
+  { id: 'velvet-matte-lipstick', name: 'Velvet Matte Lipstick', price: 2800, category: 'lips', bestseller: true, rating: 4.9, reviews: 312, shade: 'Coral Red', size: '3.5 g',
+    tagline: 'Weightless, full-colour matte that lasts all day.',
+    description: 'A creamy matte formula that glides on in one swipe and sets to a soft-focus finish. Enriched with jojoba oil and vitamin E so lips never feel dry, even after eight hours of wear.',
+    ingredients: 'Jojoba seed oil, shea butter, vitamin E, mineral pigments.' },
+  { id: 'precision-brow-pencil', name: 'Precision Brow Pencil', price: 2000, category: 'makeup', bestseller: true, rating: 4.8, reviews: 204, shade: 'Soft Brown', size: '0.09 g',
+    tagline: 'Hair-like strokes with a built-in spoolie.',
+    description: 'An ultra-fine 1.5 mm tip draws natural, hair-like strokes. The waxy, water-resistant formula holds shape all day while the spoolie blends for a softly defined finish.',
+    ingredients: 'Candelilla wax, castor seed oil, iron oxides.' },
+  { id: 'luminous-foundation', name: 'Luminous Foundation', price: 4500, category: 'makeup', bestseller: true, rating: 4.7, reviews: 488, shade: 'Warm Beige', size: '30 ml',
+    tagline: 'Buildable coverage with a lit-from-within glow.',
+    description: 'A serum-light foundation that evens tone while letting skin show through. Hyaluronic acid keeps the complexion plump and the light-reflecting finish never looks greasy.',
+    ingredients: 'Hyaluronic acid, niacinamide, squalane, mineral pigments.' },
+  { id: 'satin-luxe-lipstick', name: 'Satin Luxe Lipstick', price: 2800, category: 'lips', bestseller: true, rating: 4.8, reviews: 276, shade: 'Peach Satin', size: '3.5 g',
+    tagline: 'Satin shine with the comfort of a balm.',
+    description: 'A cushiony bullet that melts onto lips with rich colour and a luminous satin finish. Rosehip oil conditions while you wear it.',
+    ingredients: 'Rosehip oil, murumuru butter, vitamin E.' },
+  { id: 'elegant-nude-foundation', name: 'Elegant Nude Foundation', price: 2000, category: 'makeup', bestseller: true, rating: 4.6, reviews: 158, shade: 'Nude 02', size: '30 ml',
+    tagline: 'Second-skin coverage in a soft matte finish.',
+    description: 'A breathable, oil-free formula that blurs pores and controls shine without masking your skin. Ideal for combination and oily skin types.',
+    ingredients: 'Silica, niacinamide, green tea extract.' },
+  { id: 'radiant-silk-cream', name: 'Radiant Silk Cream', price: 4500, category: 'skincare', bestseller: true, rating: 4.9, reviews: 521, size: '50 ml',
+    tagline: 'A whipped moisturiser for a dewy, silky finish.',
+    description: 'Ceramides and peptides restore the skin barrier while a silk-protein complex leaves a soft, luminous finish. Layers perfectly under makeup.',
+    ingredients: 'Ceramide NP, peptides, silk amino acids, squalane.' },
+  { id: 'nude-lip-trio', name: 'Nude Lipstick Trio', price: 6200, category: 'lips', rating: 4.8, reviews: 98, shade: 'Rose · Bare · Mocha', size: '3 × 3.5 g',
+    tagline: 'Three everyday nudes in polished gold cases.',
+    description: 'A curated trio of our most-loved neutral shades, from a soft rosy pink to a warm mocha. Wear alone or blend for your perfect nude.',
+    ingredients: 'Jojoba seed oil, shea butter, mineral pigments.' },
+  { id: 'gloss-swatch-set', name: 'Glass Gloss Set', price: 3400, category: 'lips', rating: 4.7, reviews: 143, shade: 'Berry · Rose · Fig', size: '3 × 4 ml',
+    tagline: 'High-shine glosses that never feel sticky.',
+    description: 'A trio of cushion-soft glosses with a mirror-like finish. Plant oils keep lips hydrated while the doe-foot applicator gives precise, even colour.',
+    ingredients: 'Sunflower seed oil, hyaluronic spheres, vitamin E.' },
+  { id: 'silk-loose-powder', name: 'Silk Loose Powder', price: 3200, category: 'makeup', rating: 4.6, reviews: 187, shade: 'Peach Veil', size: '12 g',
+    tagline: 'Sets makeup with an airbrushed, soft-focus veil.',
+    description: 'A micro-milled setting powder that locks in makeup without settling into fine lines. The peach tint brightens and corrects under the eyes.',
+    ingredients: 'Rice powder, silica, kaolin.' },
+  { id: 'golden-glow-serum', name: 'Golden Glow Serum', price: 5200, category: 'skincare', rating: 4.8, reviews: 236, size: '30 ml',
+    tagline: 'Vitamin C serum for brighter, even-toned skin.',
+    description: 'A stable 15% vitamin C complex fades dark spots and boosts radiance, while ferulic acid and vitamin E defend against daily pollution.',
+    ingredients: 'Ascorbyl glucoside, ferulic acid, vitamin E, sea buckthorn.' },
+  { id: 'rose-face-oil', name: 'Rose Face Oil', price: 4800, category: 'skincare', rating: 4.9, reviews: 174, size: '30 ml',
+    tagline: 'A nourishing facial oil with Damask rose.',
+    description: 'Cold-pressed rosehip and camellia oils melt into skin to soften, restore and leave a healthy glow. Use alone or add a drop to your moisturiser.',
+    ingredients: 'Rosehip oil, camellia oil, Damask rose otto.' },
+  { id: 'hydra-dew-serum', name: 'Hydra Dew Serum', price: 3800, category: 'skincare', rating: 4.7, reviews: 302, size: '30 ml',
+    tagline: 'Multi-weight hyaluronic acid for deep hydration.',
+    description: 'Five weights of hyaluronic acid hydrate every layer of the skin, while panthenol calms and soothes. Skin feels bouncy and looks dewy.',
+    ingredients: 'Hyaluronic acid (5 weights), panthenol, allantoin.' },
+  { id: 'pure-drops-essence', name: 'Pure Drops Essence', price: 3600, category: 'skincare', rating: 4.6, reviews: 119, size: '50 ml',
+    tagline: 'A clear, lightweight essence to prep the skin.',
+    description: 'A watery essence with fermented rice and centella that balances, primes and helps every next step absorb better.',
+    ingredients: 'Fermented rice filtrate, centella asiatica, betaine.' },
+  { id: 'blush-quad', name: 'Cheek Blush Quad', price: 3900, category: 'makeup', rating: 4.8, reviews: 166, shade: 'Peony & Plum', size: '4 × 2 g',
+    tagline: 'Four buildable blushes from soft peach to plum.',
+    description: 'Silky, blendable powders that melt into the cheeks for a natural flush. Mix the shades to create your own signature colour.',
+    ingredients: 'Mica, silica, squalane.' },
+  { id: 'nude-eyeshadow-palette', name: 'Nude Eyeshadow Palette', price: 4600, category: 'makeup', rating: 4.7, reviews: 211, shade: 'Desert Nudes', size: '5 × 1.5 g',
+    tagline: 'Five matte and shimmer neutrals for every day.',
+    description: 'A refined edit of warm neutrals with buttery mattes and soft shimmers. Comes with a dual-ended sponge applicator.',
+    ingredients: 'Mica, magnesium stearate, jojoba esters.' },
+  { id: 'kabuki-blush-brush', name: 'Kabuki Blush Brush', price: 2400, category: 'tools', rating: 4.9, reviews: 92, size: '1 brush',
+    tagline: 'Ultra-soft vegan bristles with a birch handle.',
+    description: 'A domed, densely-packed brush that diffuses blush and bronzer into a seamless finish. Cruelty-free synthetic fibres and a sustainable birch handle.',
+    ingredients: 'Vegan synthetic fibres, FSC-certified birch.' },
+  { id: 'desert-sand-concentrate', name: 'Desert Sand Concentrate', price: 5600, category: 'skincare', rating: 4.8, reviews: 84, size: '15 ml',
+    tagline: 'A retinal night concentrate for smoother skin.',
+    description: 'A gentle encapsulated retinal refines texture and fine lines overnight, cushioned by bakuchiol and prickly-pear oil to minimise irritation.',
+    ingredients: 'Encapsulated retinal, bakuchiol, prickly pear seed oil.' },
+  { id: 'velvet-cream-cleanser', name: 'Velvet Cream Cleanser', price: 2600, category: 'skincare', rating: 4.7, reviews: 260, size: '150 ml',
+    tagline: 'A milky cleanser that removes makeup gently.',
+    description: 'A pH-balanced cream cleanser that melts away makeup and SPF without stripping. Oat and glycerin leave skin soft and comfortable.',
+    ingredients: 'Colloidal oat, glycerin, coconut-derived cleansers.' },
+]
+
+export const CATALOG_BY_ID = Object.fromEntries(CATALOG.map((p) => [p.id, p]))
+
+export const FREE_SHIPPING_THRESHOLD = 5000
+export const SHIPPING_FLAT = 595
+export const MAX_QTY = 10
+
+/** Re-prices a cart from the catalog. Unknown ids and bad quantities are dropped. */
+export function priceCart(items) {
+  const lines = []
+  for (const item of Array.isArray(items) ? items.slice(0, 50) : []) {
+    const product = CATALOG_BY_ID[item?.id]
+    const qty = Math.floor(Number(item?.qty))
+    if (!product || !Number.isFinite(qty) || qty < 1) continue
+    lines.push({ product, qty: Math.min(qty, MAX_QTY) })
+  }
+  const subtotal = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0)
+  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FLAT
+  return { lines, subtotal, shipping, total: subtotal + shipping }
+}
+
+export const formatPrice = (cents) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100) + ' USD'
