@@ -42,7 +42,7 @@ function ProductView({ product }) {
     ['Description', product.description],
     ['Key ingredients', product.ingredients],
     ['How to use', product.category === 'skincare' ? 'Apply morning and/or evening to clean skin. Follow with moisturiser and SPF during the day.' : product.category === 'tools' ? 'Sweep in light circular motions. Wash weekly with gentle soap and lay flat to dry.' : 'Apply directly or with a brush, building coverage in thin layers. Remove with Velvet Cream Cleanser.'],
-    ['Shipping & returns', 'Free worldwide shipping on orders over $500, otherwise $5.95. Dispatch within 24 hours. Hassle-free returns within 14 days.'],
+    ['Shipping & returns', 'Delivery in Bangladesh is ৳70 inside Dhaka and ৳120 outside Dhaka. International shipping starts at $12.95, and orders over $500 ship free worldwide. Dispatch within 24 hours. Hassle-free returns within 14 days.'],
   ]
 
   return (

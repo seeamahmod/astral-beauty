@@ -90,7 +90,35 @@ export const CATALOG = [
 export const CATALOG_BY_ID = Object.fromEntries(CATALOG.map((p) => [p.id, p]))
 
 export const FREE_SHIPPING_THRESHOLD = 50000
-export const SHIPPING_FLAT = 595
+
+// We ship from Bangladesh. Prices are in US cents; Bangladesh rates are set in taka.
+export const BDT_PER_USD = 122
+export const BD_SHIPPING_BDT = { dhaka: 70, outside: 120 }
+const bdtToCents = (bdt) => Math.round((bdt / BDT_PER_USD) * 100)
+export const SHIPPING_ZONES = [
+  { id: 'south-asia', label: 'South Asia', countries: ['IN'], cents: 1295, days: '5–8' },
+  { id: 'asia', label: 'Asia & Middle East', countries: ['AE', 'SA', 'SG', 'MY', 'JP'], cents: 1795, days: '6–10' },
+  { id: 'europe', label: 'Europe', countries: ['GB', 'DE', 'FR', 'IT', 'ES', 'NL', 'SE', 'IE'], cents: 2495, days: '8–12' },
+  { id: 'world', label: 'Americas & Oceania', countries: ['US', 'CA', 'AU', 'NZ'], cents: 2995, days: '8–14' },
+]
+
+/** Guesses the Bangladesh delivery area from a city name. */
+export const areaFromCity = (city) => (/dhaka|ঢাকা/i.test(String(city || '')) ? 'dhaka' : 'outside')
+
+/**
+ * Shipping for a destination { country, area } before free-shipping rules.
+ * Returns { cents, label, bdt? } or null when the destination isn't known yet.
+ */
+export function shippingRate(dest) {
+  if (!dest?.country) return null
+  if (dest.country === 'BD') {
+    const area = dest.area === 'dhaka' ? 'dhaka' : 'outside'
+    const bdt = BD_SHIPPING_BDT[area]
+    return { cents: bdtToCents(bdt), bdt, label: area === 'dhaka' ? 'Inside Dhaka' : 'Outside Dhaka', days: area === 'dhaka' ? '1–2' : '2–4' }
+  }
+  const zone = SHIPPING_ZONES.find((z) => z.countries.includes(dest.country)) || SHIPPING_ZONES[SHIPPING_ZONES.length - 1]
+  return { cents: zone.cents, label: `International · ${zone.label}`, days: zone.days }
+}
 export const MAX_QTY = 10
 
 // Coupon codes (case-insensitive). The server applies them through priceCart too, so the
@@ -113,8 +141,11 @@ export function checkCoupon(raw, subtotal) {
   return { code, label: c.label, discount, freeShipping: c.type === 'shipping' }
 }
 
-/** Re-prices a cart from the catalog (and an optional coupon). Unknown ids and bad quantities are dropped. */
-export function priceCart(items, couponCode) {
+/**
+ * Re-prices a cart from the catalog, with an optional coupon and destination { country, area }.
+ * Without a destination, shipping is null ("calculated at checkout"). Unknown ids and bad quantities are dropped.
+ */
+export function priceCart(items, couponCode, dest) {
   const lines = []
   for (const item of Array.isArray(items) ? items.slice(0, 50) : []) {
     const product = CATALOG_BY_ID[item?.id]
@@ -126,9 +157,19 @@ export function priceCart(items, couponCode) {
   const coupon = subtotal > 0 ? checkCoupon(couponCode, subtotal) : null
   const valid = coupon && !coupon.error ? coupon : null
   const discount = valid?.discount || 0
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD || valid?.freeShipping ? 0 : SHIPPING_FLAT
-  return { lines, subtotal, discount, shipping, total: subtotal - discount + shipping, coupon }
+  const rate = shippingRate(dest)
+  const free = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD || !!valid?.freeShipping
+  const shipping = free ? 0 : rate ? rate.cents : null
+  return { lines, subtotal, discount, shipping, shippingInfo: rate, freeShipping: free && subtotal > 0, total: subtotal - discount + (shipping || 0), coupon }
 }
 
 export const formatPrice = (cents) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)
+
+/** "Calculated at checkout", "Free", "৳70 · $0.57" or "$24.95" for a priced cart or stored order. */
+export function shippingText(shipping, country) {
+  if (shipping == null) return 'Calculated at checkout'
+  if (shipping === 0) return 'Free'
+  if (country === 'BD') return `৳${Math.round((shipping / 100) * BDT_PER_USD)} · ${formatPrice(shipping)}`
+  return formatPrice(shipping)
+}

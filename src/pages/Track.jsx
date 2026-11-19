@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { postJson, useDocumentTitle, EMAIL_RE } from '../lib/utils.js'
-import { formatPrice } from '../data/catalog.js'
+import { formatPrice, shippingText } from '../data/catalog.js'
 import { Breadcrumbs } from '../components/PageHero.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
 import { Field } from './Contact.jsx'
@@ -158,7 +158,7 @@ export default function Track() {
                 <dl className="mt-6 flex flex-col gap-2 border-t border-brand-100 pt-4 text-[15px]">
                   <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(order.subtotal)}</dd></div>
                   {order.discount > 0 && <div className="flex justify-between text-success"><dt>Discount{order.coupon ? ` (${order.coupon})` : ''}</dt><dd>−{formatPrice(order.discount)}</dd></div>}
-                  <div className="flex justify-between text-text-muted"><dt>Shipping</dt><dd>{order.shipping ? formatPrice(order.shipping) : 'Free'}</dd></div>
+                  <div className="flex justify-between text-text-muted"><dt>Shipping</dt><dd>{shippingText(order.shipping, order.ship_to?.country)}</dd></div>
                   <div className="mt-2 flex justify-between text-[18px] font-medium"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
                 </dl>
               </aside>

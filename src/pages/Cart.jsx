@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useShop } from '../context/ShopContext.jsx'
 import { getProduct } from '../data/products.js'
-import { formatPrice } from '../data/catalog.js'
+import { formatPrice, shippingText } from '../data/catalog.js'
 import { useDocumentTitle } from '../lib/utils.js'
 import { Breadcrumbs } from '../components/PageHero.jsx'
 import { FreeShippingMeter, QtyStepper } from '../components/Overlays.jsx'
@@ -71,7 +71,7 @@ export default function Cart() {
   )
 }
 
-export function OrderSummary({ totals, children, compactItems }) {
+export function OrderSummary({ totals, children, compactItems, country }) {
   return (
     <aside className="h-fit bg-surface-50 p-6 md:p-8 lg:sticky lg:top-28">
       <p className="t-title-card">Order summary</p>
@@ -83,9 +83,9 @@ export function OrderSummary({ totals, children, compactItems }) {
         {totals.discount > 0 && (
           <div className="flex justify-between text-success"><dt>Discount ({totals.coupon.code})</dt><dd>−{formatPrice(totals.discount)}</dd></div>
         )}
-        <div className="flex justify-between text-text-muted"><dt>Shipping</dt><dd>{totals.shipping ? formatPrice(totals.shipping) : 'Free'}</dd></div>
+        <div className="flex justify-between gap-4 text-text-muted"><dt>Shipping{totals.shippingInfo && totals.shipping ? <span className="block text-[13px]">{totals.shippingInfo.label} · {totals.shippingInfo.days} days</span> : null}</dt><dd className="text-right">{shippingText(totals.shipping, country)}</dd></div>
         <div className="flex justify-between text-text-muted"><dt>Taxes</dt><dd>Included</dd></div>
-        <div className="mt-3 flex justify-between border-t border-brand-200 pt-4 text-[20px] font-medium"><dt>Total</dt><dd>{formatPrice(totals.total)}</dd></div>
+        <div className="mt-3 flex justify-between border-t border-brand-200 pt-4 text-[20px] font-medium"><dt>{totals.shipping == null ? 'Estimated total' : 'Total'}</dt><dd>{formatPrice(totals.total)}</dd></div>
       </dl>
       <div className="mt-6">{children}</div>
     </aside>

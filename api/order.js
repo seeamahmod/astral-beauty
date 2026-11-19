@@ -18,10 +18,11 @@ export default async function handler(req, res) {
   if (!METHODS.has(method)) return send(res, 422, { ok: false, error: 'Unsupported payment method.' })
   if (method === 'cod' && process.env.COD_ENABLED === 'false') return send(res, 422, { ok: false, error: 'Cash on delivery is not available.' })
 
-  const { lines, subtotal, discount, shipping, total, coupon } = priceCart(body.items, clean(body.coupon, 24))
-  if (!lines.length) return send(res, 422, { ok: false, error: 'Your bag is empty.' })
-
   const { customer, errors } = readCustomer(body)
+  // Bangladesh: inside or outside Dhaka sets the delivery charge.
+  customer.area = customer.country === 'BD' ? (clean(body.address?.area, 10) === 'dhaka' ? 'dhaka' : 'outside') : null
+  const { lines, subtotal, discount, shipping, total, coupon } = priceCart(body.items, clean(body.coupon, 24), { country: customer.country, area: customer.area })
+  if (!lines.length) return send(res, 422, { ok: false, error: 'Your bag is empty.' })
   const last4 = clean(body.last4, 4)
   if (method !== 'cod' && !/^\d{4}$/.test(last4)) errors.payment = 'Please enter your payment details.'
   if (coupon?.error) errors.coupon = `Coupon ${coupon.code}: ${coupon.error}`
@@ -52,6 +53,6 @@ export default async function handler(req, res) {
   // Everything the thank-you page needs to show a full receipt.
   return send(res, 200, {
     ok: true,
-    order: { ref: order.ref, created_at: order.created_at, method, payment_status: order.payment_status, last4: method === 'cod' ? null : last4, items: order.items, subtotal, discount, coupon: coupon?.code || null, shipping, total, ship_to: { name: customer.name, phone: customer.phone, line1: customer.line1, city: customer.city, postal: customer.postal, country: customer.country }, email: customer.email },
+    order: { ref: order.ref, created_at: order.created_at, method, payment_status: order.payment_status, last4: method === 'cod' ? null : last4, items: order.items, subtotal, discount, coupon: coupon?.code || null, shipping, total, ship_to: { name: customer.name, phone: customer.phone, line1: customer.line1, city: customer.city, postal: customer.postal, country: customer.country, area: customer.area }, email: customer.email },
   })
 }

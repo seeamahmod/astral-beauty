@@ -9,7 +9,7 @@ import faqImg from '../assets/inner/faq.webp'
 const FAQ = {
   Orders: [
     ['How long does delivery take?', 'Orders ship within 24 hours on business days. Delivery takes 3–7 business days worldwide, and you’ll receive a tracking link by email.'],
-    ['Do you ship internationally?', 'Yes — we ship to more than 40 countries. Shipping is free on orders over $500 and a flat $5.95 otherwise. Import duties may apply in some countries.'],
+    ['Do you ship internationally?', 'Yes. We ship from Bangladesh to customers worldwide. In Bangladesh delivery is ৳70 inside Dhaka and ৳120 outside Dhaka; international shipping starts at $12.95 and is shown at checkout once you choose your country. Orders over $500 ship free everywhere. Import duties may apply in some countries.'],
     ['Can I change or cancel my order?', 'We can change or cancel an order within one hour of purchase. Contact us right away with your order reference.'],
   ],
   Payments: [

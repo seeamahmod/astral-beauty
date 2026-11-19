@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useShop } from '../context/ShopContext.jsx'
 import { getProduct } from '../data/products.js'
-import { formatPrice } from '../data/catalog.js'
+import { areaFromCity, BD_SHIPPING_BDT, formatPrice, priceCart } from '../data/catalog.js'
 import { postJson, useDocumentTitle, EMAIL_RE } from '../lib/utils.js'
 import { Breadcrumbs } from '../components/PageHero.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
@@ -112,6 +112,7 @@ export default function Checkout() {
   const [errors, setErrors] = useState({})
   const [website, setWebsite] = useState('')
   const [status, setStatus] = useState({ state: 'idle', message: '' })
+  const [areaPicked, setAreaPicked] = useState(null) // Bangladesh: null = follow the city field
 
   if (cart.length === 0) {
     return (
@@ -129,6 +130,9 @@ export default function Checkout() {
   // Only the methods offered in the delivery country; fall back to card if the chosen one isn't.
   const available = METHODS.filter((m) => isMethodAvailable(m.id, address.country))
   const current = available.find((m) => m.id === method) || available[0]
+  // Shipping depends on where the order goes; in Bangladesh, on inside or outside Dhaka.
+  const area = address.country === 'BD' ? areaPicked || areaFromCity(address.city) : null
+  const priced = priceCart(cart, totals.discount > 0 || totals.coupon?.freeShipping ? coupon : '', { country: address.country, area })
   const countryName = COUNTRIES.find(([c]) => c === address.country)?.[1]
   const inCountry = /^(United|Netherlands)/.test(countryName || '') ? `the ${countryName}` : countryName
   const setAddr = (k) => (e) => setAddress((a) => ({ ...a, [k]: e.target.value }))
@@ -160,7 +164,7 @@ export default function Checkout() {
     const first = current.fields[0]?.[0]
     const res = await postJson('/api/order', {
       method: current.id, email: email.trim(), items: cart, website, coupon: totals.discount > 0 || totals.coupon?.freeShipping ? coupon : '',
-      address: { ...address, name: address.name.trim(), phone: address.phone.trim(), line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() },
+      address: { ...address, area, name: address.name.trim(), phone: address.phone.trim(), line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() },
       // Only the last four digits ever leave the browser — never full numbers, PINs, CVCs or OTPs.
       ...(first ? { last4: digits(first).slice(-4) } : {}),
     })
@@ -225,6 +229,13 @@ export default function Checkout() {
                   <Dropdown id="ad-country" variant="field" align="left" buttonClassName="border-brand-200" value={address.country}
                     onChange={(v) => setAddress((a) => ({ ...a, country: v }))} options={COUNTRIES.map(([c, n]) => ({ value: c, label: n }))} />
                 </div>
+                {address.country === 'BD' && (
+                  <div className="sm:col-span-2">
+                    <label htmlFor="ad-area" className="field-label">Delivery area</label>
+                    <Dropdown id="ad-area" variant="field" align="left" buttonClassName="border-brand-200" value={area} onChange={setAreaPicked}
+                      options={[{ value: 'dhaka', label: `Inside Dhaka · ৳${BD_SHIPPING_BDT.dhaka} delivery` }, { value: 'outside', label: `Outside Dhaka · ৳${BD_SHIPPING_BDT.outside} delivery` }]} />
+                  </div>
+                )}
               </div>
             </fieldset>
 
@@ -263,7 +274,7 @@ export default function Checkout() {
                     </div>
                   </>
                 ) : (
-                  <p className="flex items-start gap-3 t-body-md text-text-muted"><MoneyBillOutline24 className="mt-0.5 size-6 shrink-0 text-brand-900" strokeWidth={1.5} /> Pay {formatPrice(totals.total)} in cash to the courier when your order arrives. Please keep the exact amount ready.</p>
+                  <p className="flex items-start gap-3 t-body-md text-text-muted"><MoneyBillOutline24 className="mt-0.5 size-6 shrink-0 text-brand-900" strokeWidth={1.5} /> Pay {formatPrice(priced.total)} in cash to the courier when your order arrives. Please keep the exact amount ready.</p>
                 )}
               </motion.div>
 
@@ -277,7 +288,7 @@ export default function Checkout() {
 
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={website} onChange={(e) => setWebsite(e.target.value)} />
               <button type="submit" className="btn-dark mt-6 w-full" disabled={loading}>
-                {loading ? 'Placing your order…' : current.id === 'cod' ? `Place order · Pay ${formatPrice(totals.total)} on delivery` : `Pay ${formatPrice(totals.total)} with ${current.title.replace('Credit / debit card', 'card')}`}
+                {loading ? 'Placing your order…' : current.id === 'cod' ? `Place order · Pay ${formatPrice(priced.total)} on delivery` : `Pay ${formatPrice(priced.total)} with ${current.title.replace('Credit / debit card', 'card')}`}
               </button>
               <p className="mt-4 flex items-center gap-2 text-[14px] text-text-muted">
                 <ShieldLockOutline24 className="size-5 shrink-0" strokeWidth={1.5} /> <span>Prices are verified on our server. By placing your order you agree to our <Link to="/terms" className="underline">Terms</Link>.</span>
@@ -285,7 +296,7 @@ export default function Checkout() {
             </fieldset>
           </form>
 
-          <OrderSummary totals={totals} compactItems={summaryItems} />
+          <OrderSummary totals={priced} country={address.country} compactItems={summaryItems} />
         </div>
       </div>
     </section>

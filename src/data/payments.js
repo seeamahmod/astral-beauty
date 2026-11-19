@@ -14,7 +14,7 @@ export const PAYMENT_RULES = {
   bank: {},
   applepay: { except: ['BD', 'IN'] },
   paypal: { except: ['BD'] },
-  cod: { only: ['BD', 'IN', 'AE', 'SA', 'MY'] },
+  cod: {},
 
   // Bangladesh
   bkash: { only: ['BD'] },

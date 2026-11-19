@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useShop } from '../context/ShopContext.jsx'
 import { PRODUCTS, getProduct } from '../data/products.js'
-import { FREE_SHIPPING_THRESHOLD, formatPrice } from '../data/catalog.js'
+import { FREE_SHIPPING_THRESHOLD, formatPrice, shippingText } from '../data/catalog.js'
 import { EASE } from './motion.jsx'
 import { MagnifierOutline24, MinusOutline24, PlusOutline24, TrashOutline24, XmarkOutline24, CircleCheckOutline24 } from './icons'
 
@@ -138,8 +138,8 @@ export function CartDrawer() {
                 <div className="border-t border-brand-100 bg-surface-50 px-5 py-6 sm:px-8">
                   <div className="mb-1 flex justify-between text-[16px]"><span>Subtotal</span><span>{formatPrice(totals.subtotal)}</span></div>
                   {totals.discount > 0 && <div className="mb-1 flex justify-between text-[16px] text-success"><span>Discount ({totals.coupon.code})</span><span>−{formatPrice(totals.discount)}</span></div>}
-                  <div className="mb-4 flex justify-between text-[16px] text-text-muted"><span>Shipping</span><span>{totals.shipping ? formatPrice(totals.shipping) : 'Free'}</span></div>
-                  <div className="mb-5 flex justify-between text-[20px] font-medium"><span>Total</span><span>{formatPrice(totals.total)}</span></div>
+                  <div className="mb-4 flex justify-between text-[16px] text-text-muted"><span>Shipping</span><span>{shippingText(totals.shipping)}</span></div>
+                  <div className="mb-5 flex justify-between text-[20px] font-medium"><span>{totals.shipping == null ? 'Estimated total' : 'Total'}</span><span>{formatPrice(totals.total)}</span></div>
                   <button type="button" className="btn-dark w-full" onClick={() => { close(); navigate('/checkout') }}>Secure checkout</button>
                   <button type="button" className="mt-3 w-full py-2 text-center text-[15px] underline underline-offset-4" onClick={() => { close(); navigate('/cart') }}>View full bag</button>
                 </div>

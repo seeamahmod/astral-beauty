@@ -29,7 +29,7 @@ const PAGES = {
   shipping: {
     title: 'Shipping & returns',
     sections: [
-      ['Shipping', ['Orders ship within 24 hours on business days from our studio.', 'Free worldwide shipping on orders over $500; a flat $5.95 applies otherwise.', 'Standard delivery takes 3–7 business days. Track your parcel any time on our order tracking page with your order number and email.']],
+      ['Shipping', ['Orders ship within 24 hours on business days from our studio.', 'Bangladesh: ৳70 inside Dhaka (1–2 days) and ৳120 outside Dhaka (2–4 days).', 'International: $12.95 to India, $17.95 to the rest of Asia and the Middle East, $24.95 to Europe, and $29.95 to the Americas and Oceania (5–14 days).', 'Orders over $500 ship free to every country.', 'Delivery times are business days after dispatch. Track your parcel any time on our order tracking page with your order number and email.']],
       ['Returns', ['Unopened products may be returned within 14 days of delivery for a full refund.', 'If an opened product doesn’t suit your skin, contact us within 14 days — we’ll offer an exchange or store credit.']],
       ['Refunds', ['Refunds are issued to your original payment method within 5 business days of receiving your return.']],
       ['Damaged items', ['If anything arrives damaged, email a photo to help@astralbeauty.com within 7 days and we’ll send a replacement at no cost.']],
