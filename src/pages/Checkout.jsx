@@ -9,6 +9,7 @@ import { Breadcrumbs } from '../components/PageHero.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
 import { OrderSummary } from './Cart.jsx'
 import Dropdown from '../components/Dropdown.jsx'
+import { COUNTRIES, COUNTRY_BY_CODE } from '../components/countries.jsx'
 import { isMethodAvailable } from '../data/payments.js'
 import {
   AmericanExpressColored32, AppleColored32, BankAccountColored32, DiscoverColored32, GooglePayColored32, LockOutline24,
@@ -87,12 +88,8 @@ export const METHODS = [
 ]
 const SECRET = new Set(['pin', 'cvc', 'otp'])
 
-const COUNTRIES = [
-  ['BD', 'Bangladesh'], ['US', 'United States'], ['GB', 'United Kingdom'], ['CA', 'Canada'], ['AU', 'Australia'], ['IN', 'India'],
-  ['AE', 'United Arab Emirates'], ['SA', 'Saudi Arabia'], ['SG', 'Singapore'], ['MY', 'Malaysia'], ['DE', 'Germany'], ['FR', 'France'],
-  ['IT', 'Italy'], ['ES', 'Spain'], ['NL', 'Netherlands'], ['SE', 'Sweden'], ['IE', 'Ireland'], ['JP', 'Japan'], ['NZ', 'New Zealand'],
-]
-const PHONE_RE = /^[+()\-.\s\d]{7,20}$/
+const COUNTRY_OPTIONS = COUNTRIES.map((c) => ({ value: c.code, label: c.name, icon: c.Flag }))
+const DIAL_OPTIONS = COUNTRIES.map((c) => ({ value: c.code, label: `${c.name} (${c.dial})`, short: c.dial, icon: c.Flag }))
 const emptyAddress = { name: '', phone: '', line1: '', city: '', postal: '', country: 'BD' }
 
 // After a failed check, bring the first field that needs attention into view.
@@ -113,6 +110,7 @@ export default function Checkout() {
   const [website, setWebsite] = useState('')
   const [status, setStatus] = useState({ state: 'idle', message: '' })
   const [areaPicked, setAreaPicked] = useState(null) // Bangladesh: null = follow the city field
+  const [dialCountry, setDialCountry] = useState(null) // null = follow the delivery country
 
   if (cart.length === 0) {
     return (
@@ -133,7 +131,11 @@ export default function Checkout() {
   // Shipping depends on where the order goes; in Bangladesh, on inside or outside Dhaka.
   const area = address.country === 'BD' ? areaPicked || areaFromCity(address.city) : null
   const priced = priceCart(cart, totals.discount > 0 || totals.coupon?.freeShipping ? coupon : '', { country: address.country, area })
-  const countryName = COUNTRIES.find(([c]) => c === address.country)?.[1]
+  const countryName = COUNTRY_BY_CODE[address.country]?.name
+  // Phone prefix follows the delivery country until the shopper picks another one.
+  const dial = COUNTRY_BY_CODE[dialCountry || address.country]?.dial || ''
+  const phoneDigits = address.phone.replace(/\D/g, '')
+  const fullPhone = `${dial} ${phoneDigits.replace(/^0/, '')}`
   const inCountry = /^(United|Netherlands)/.test(countryName || '') ? `the ${countryName}` : countryName
   const setAddr = (k) => (e) => setAddress((a) => ({ ...a, [k]: e.target.value }))
   const setDigits = (k, max) => (e) => setPay((p) => ({ ...p, [`${current.id}.${k}`]: e.target.value.replace(/\D/g, '').slice(0, max) }))
@@ -143,7 +145,7 @@ export default function Checkout() {
     const e = {}
     if (!EMAIL_RE.test(email.trim())) e.email = 'Please enter a valid email address.'
     if (!address.name.trim()) e.name = 'Please enter your full name.'
-    if (!PHONE_RE.test(address.phone.trim())) e.phone = 'Please enter a valid phone number.'
+    if (phoneDigits.length < 6 || phoneDigits.length > 14) e.phone = 'Please enter a valid phone number (6–14 digits).'
     if (address.line1.trim().length < 4) e.line1 = 'Please enter your street address.'
     if (address.city.trim().length < 2) e.city = 'Please enter your city.'
     for (const [k, label, min, max] of current.fields) {
@@ -164,7 +166,7 @@ export default function Checkout() {
     const first = current.fields[0]?.[0]
     const res = await postJson('/api/order', {
       method: current.id, email: email.trim(), items: cart, website, coupon: totals.discount > 0 || totals.coupon?.freeShipping ? coupon : '',
-      address: { ...address, area, name: address.name.trim(), phone: address.phone.trim(), line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() },
+      address: { ...address, area, name: address.name.trim(), phone: fullPhone, line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() },
       // Only the last four digits ever leave the browser — never full numbers, PINs, CVCs or OTPs.
       ...(first ? { last4: digits(first).slice(-4) } : {}),
     })
@@ -220,14 +222,23 @@ export default function Checkout() {
               <legend className="mb-4 t-title-card">2. Delivery</legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input id="ad-name" label="Full name" error={errors.name} value={address.name} onChange={setAddr('name')} autoComplete="name" maxLength={80} />
-                <Input id="ad-phone" label="Phone" error={errors.phone} value={address.phone} onChange={setAddr('phone')} autoComplete="tel" inputMode="tel" maxLength={20} />
+                <div>
+                  <label htmlFor="ad-phone" className="field-label">Phone</label>
+                  <div className="flex">
+                    <Dropdown id="ad-dial" variant="field" align="left" ariaLabel={`Country code: ${dial}`} value={dialCountry || address.country} onChange={setDialCountry}
+                      options={DIAL_OPTIONS} className="w-[124px] shrink-0" buttonClassName="border-brand-200 border-r-0 px-4" panelClassName="w-72" />
+                    <input id="ad-phone" className="field min-w-0 border-brand-200" value={address.phone} onChange={(e) => setAddress((a) => ({ ...a, phone: e.target.value.replace(/\D/g, '').slice(0, 14) }))}
+                      autoComplete="tel-national" inputMode="tel" maxLength={14} placeholder={address.country === 'BD' ? '1711000000' : 'Phone number'} aria-invalid={!!errors.phone} aria-describedby="ad-phone-err" />
+                  </div>
+                  <p id="ad-phone-err" className="field-error" role={errors.phone ? 'alert' : undefined}>{errors.phone}</p>
+                </div>
                 <Input id="ad-line1" label="Street address" error={errors.line1} value={address.line1} onChange={setAddr('line1')} autoComplete="address-line1" maxLength={120} wide />
                 <Input id="ad-city" label="City" error={errors.city} value={address.city} onChange={setAddr('city')} autoComplete="address-level2" maxLength={60} />
                 <Input id="ad-postal" label="Postal code (optional)" value={address.postal} onChange={setAddr('postal')} autoComplete="postal-code" maxLength={12} />
                 <div className="sm:col-span-2">
                   <label htmlFor="ad-country" className="field-label">Country</label>
                   <Dropdown id="ad-country" variant="field" align="left" buttonClassName="border-brand-200" value={address.country}
-                    onChange={(v) => setAddress((a) => ({ ...a, country: v }))} options={COUNTRIES.map(([c, n]) => ({ value: c, label: n }))} />
+                    onChange={(v) => setAddress((a) => ({ ...a, country: v }))} options={COUNTRY_OPTIONS} />
                 </div>
                 {address.country === 'BD' && (
                   <div className="sm:col-span-2">

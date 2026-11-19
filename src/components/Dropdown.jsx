@@ -7,12 +7,12 @@ import { CheckOutline24, ChevronDownOutline24 } from './icons'
  * The one dropdown used across the site, styled like the nav "Products" menu:
  * a white panel with a soft shadow, roomy rows, a hover tint and a curtain reveal.
  *
- * options: [{ value, label }]
+ * options: [{ value, label, short?, icon? }] — `short` is shown in the closed field, `icon` is a small component (e.g. a flag)
  * variant: 'compact' (toolbar, e.g. shop sort) or 'field' (form field, same height as inputs)
  */
 export default function Dropdown({
   value, options, onChange, label, id: idProp, placeholder, invalid = false, describedBy,
-  variant = 'compact', align = 'right', className = '', buttonClassName = '',
+  variant = 'compact', align = 'right', className = '', buttonClassName = '', panelClassName = '', ariaLabel,
 }) {
   const [open, setOpen] = useState(false)
   const selectedIndex = options.findIndex((o) => o.value === value)
@@ -80,12 +80,15 @@ export default function Dropdown({
         aria-controls={`${id}-list`}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
-        aria-label={label ? `${label}: ${current?.label || placeholder || ''}` : undefined}
+        aria-label={ariaLabel || (label ? `${label}: ${current?.label || placeholder || ''}` : undefined)}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
         className={`${trigger} ${buttonClassName}`}
       >
-        <span className={`truncate ${current ? '' : 'text-text-muted'}`}>{current?.label || placeholder}</span>
+        <span className={`flex min-w-0 items-center gap-2.5 ${current ? '' : 'text-text-muted'}`}>
+          {current?.icon && <current.icon className="h-5 w-auto shrink-0" aria-hidden="true" />}
+          <span className="truncate">{current?.short || current?.label || placeholder}</span>
+        </span>
         <ChevronDownOutline24 className={`size-[18px] shrink-0 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} strokeWidth={1} />
       </button>
       <AnimatePresence>
@@ -95,7 +98,7 @@ export default function Dropdown({
             animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
             exit={{ opacity: 0, y: 6, clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.4, ease: EASE }}
-            className={`absolute top-full z-50 min-w-full pt-2 ${align === 'left' ? 'left-0' : 'right-0'} ${variant === 'field' ? 'w-full' : 'w-64'}`}
+            className={`absolute top-full z-50 min-w-full pt-2 ${align === 'left' ? 'left-0' : 'right-0'} ${panelClassName || (variant === 'field' ? 'w-full' : 'w-64')}`}
           >
             <ul
               ref={list}
@@ -118,7 +121,7 @@ export default function Dropdown({
                     onClick={() => choose(i)}
                     className={`flex cursor-pointer items-center justify-between gap-6 px-4 py-3 t-button-md transition-colors ${i === active ? 'bg-surface-50' : ''}`}
                   >
-                    {o.label}
+                    <span className="flex items-center gap-3">{o.icon && <o.icon className="h-5 w-auto shrink-0" aria-hidden="true" />}{o.label}</span>
                     {selected && <CheckOutline24 className="size-4 shrink-0" strokeWidth={1.5} />}
                   </li>
                 )
