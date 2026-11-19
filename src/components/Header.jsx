@@ -65,7 +65,7 @@ export default function Header() {
           {/* Mobile: menu button */}
           <button
             type="button"
-            className="-ml-2 grid size-11 place-items-center lg:hidden"
+            className="-ml-2 grid size-11 place-items-center xl:hidden"
             aria-label="Open menu"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
@@ -74,7 +74,7 @@ export default function Header() {
           </button>
 
           {/* Desktop nav */}
-          <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-8 xl:flex">
             {NAV.map((item) =>
               item.menu ? (
                 <div
@@ -197,7 +197,7 @@ function MobileMenu({ open, onClose }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex flex-col bg-brand-100 lg:hidden"
+          className="fixed inset-0 z-50 flex flex-col bg-brand-100 xl:hidden"
           initial={{ clipPath: 'circle(0% at 32px 32px)' }}
           animate={{ clipPath: 'circle(150% at 32px 32px)' }}
           exit={{ clipPath: 'circle(0% at 32px 32px)' }}

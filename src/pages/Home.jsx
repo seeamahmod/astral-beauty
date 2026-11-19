@@ -93,7 +93,7 @@ function Hero() {
         </motion.div>
 
         {/* Copy + CTA (right column on desktop) */}
-        <motion.div style={{ opacity: fade }} className="relative z-10 mt-6 flex flex-col items-center gap-8 text-center lg:absolute lg:top-[259px] lg:right-0 lg:mt-0 lg:block lg:w-[308px] lg:text-left">
+        <motion.div style={{ opacity: fade }} className="relative z-10 mt-6 flex flex-col items-center gap-8 text-center lg:absolute lg:top-[259px] lg:right-8 min-[1366px]:right-0 lg:mt-0 lg:block lg:w-[308px] lg:text-left">
           <motion.p {...intro(0.5)} className="max-w-[295px] t-paragraph-sm">
             Our expert-formulated products enhance your innate beauty.
           </motion.p>
@@ -106,7 +106,7 @@ function Hero() {
         </motion.div>
 
         {/* Happy customers */}
-        <motion.div {...intro(0.8)} className="relative z-10 order-last mt-8 mb-6 flex flex-col items-center gap-2 lg:absolute lg:top-[531px] lg:left-0 lg:m-0 lg:w-[209px] lg:items-start">
+        <motion.div {...intro(0.8)} className="relative z-10 order-last mt-8 mb-6 flex flex-col items-center gap-2 lg:absolute lg:top-[531px] lg:left-8 min-[1366px]:left-0 lg:m-0 lg:w-[209px] lg:items-start">
           <div className="flex">
             {[avatar1, avatar2, avatar3].map((a, i) => (
               <motion.img
