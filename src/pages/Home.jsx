@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { BESTSELLERS } from '../data/products.js'
@@ -213,15 +213,9 @@ function Word({ children, progress, range, dark }) {
 }
 
 function Welcome() {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const x = useTransform(scrollYProgress, [0, 1], ['6%', '-12%'])
-  const strip = [
-    [strip1, 'small'], [strip2, 'small'], [strip3, 'small'], [strip4, 'big'], [strip5, 'small'], [strip6, 'small'], [strip7, 'small'],
-  ]
   return (
-    <section ref={ref} className="overflow-hidden bg-white section-y">
-      <div className="container-site flex flex-col gap-8 md:flex-row md:justify-between">
+    <section className="bg-white">
+      <div className="container-site flex flex-col gap-8 pt-16 md:flex-row md:justify-between md:pt-24 xl:pt-section-y">
         <Reveal as="p" className="t-eyebrow text-ink-900">Welcome to Astrá</Reveal>
         <div className="flex flex-col items-start gap-8 md:w-[648px]">
           <ScrollFillText
@@ -231,26 +225,108 @@ function Welcome() {
           <Reveal><Link to="/about" className="btn-soft">Our Foundation</Link></Reveal>
         </div>
       </div>
-
-      <motion.div style={{ x }} className="mt-12 flex w-max items-start gap-4 pl-4 md:gap-8 lg:-ml-[300px]">
-        {strip.map(([src, size], i) => (
-          <motion.div
-            key={i}
-            className={
-              size === 'big'
-                ? 'h-[300px] w-[284px] shrink-0 md:h-[460px] md:w-[435px] xl:h-[555px] xl:w-[525px]'
-                : 'h-[210px] w-[200px] shrink-0 md:h-[320px] md:w-[306px] xl:h-[386px] xl:w-[370px]'
-            }
-            initial={{ opacity: 0, y: 80 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 1.1, ease: EASE, delay: Math.abs(3 - i) * 0.08 }}
-          >
-            <ParallaxImage src={src} strength={8} reveal={false} className="h-full w-full" alt={size === 'big' ? 'Woman with a towel wrap applying a pink face mask' : ''} />
-          </motion.div>
-        ))}
-      </motion.div>
+      <PinnedGallery />
     </section>
+  )
+}
+
+const GALLERY = [strip1, strip2, strip3, strip4, strip5, strip6, strip7].map((src, i) => [src, i === 3 ? 'Woman with a towel wrap applying a pink face mask' : 'Astrá beauty portrait'])
+
+/** Figma sizes: small 370×386, large 525×555 (desktop); scaled down on smaller screens. */
+function gallerySizes(vw) {
+  if (vw >= 1280) return { s: [370, 386], b: [525, 555], gap: 32, pad: Math.max(16, (vw - 1320) / 2) }
+  if (vw >= 768) return { s: [280, 292], b: [400, 423], gap: 24, pad: 32 }
+  const s = Math.round(vw * 0.5)
+  return { s: [s, Math.round(s * 1.043)], b: [Math.round(vw * 0.74), Math.round(vw * 0.74 * 1.057)], gap: 12, pad: 16 }
+}
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+
+/** Pure layout for a given scroll progress: every slide's size and the track offset. */
+function galleryLayout(p, vw, n) {
+  const { s, b, gap, pad } = gallerySizes(vw)
+  const grow = clamp(p / 0.08, 0, 1) // all slides start equal, the focus grows in as you begin scrolling
+  const a = clamp((p - 0.04) / 0.9, 0, 1) * (n - 1) // focused slide index (continuous)
+  const t = Array.from({ length: n }, (_, i) => clamp(1 - Math.abs(i - a), 0, 1) * grow)
+  const w = t.map((k) => s[0] + (b[0] - s[0]) * k)
+  const h = t.map((k) => s[1] + (b[1] - s[1]) * k)
+  const centers = []
+  let acc = 0
+  for (let i = 0; i < n; i++) { centers.push(acc + w[i] / 2); acc += w[i] + gap }
+  const total = acc - gap
+  const lo = Math.floor(a), hi = Math.min(n - 1, lo + 1)
+  const focus = centers[lo] + (centers[hi] - centers[lo]) * (a - lo)
+  const centred = vw / 2 - focus
+  const left = pad
+  const right = vw - pad - total
+  const x = total <= vw - pad * 2 ? (vw - total) / 2 : clamp(centred, right, left)
+  return { x, w, h, maxH: b[1] }
+}
+
+function useViewportWidth() {
+  const [vw, setVw] = useState(() => (typeof window === 'undefined' ? 1440 : window.innerWidth))
+  useEffect(() => {
+    const on = () => setVw(window.innerWidth)
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return vw
+}
+
+function PinnedGallery() {
+  const ref = useRef(null)
+  const vw = useViewportWidth()
+  const n = GALLERY.length
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 })
+  const x = useTransform(p, (v) => galleryLayout(v, vw, n).x)
+  const maxH = gallerySizes(vw).b[1]
+  return (
+    // Tall wrapper = scroll distance; the inner stage stays pinned while the slides advance.
+    <div ref={ref} className="relative" style={{ height: `calc(100vh + ${n * 45}vh)` }}>
+      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+        <motion.div style={{ x, height: maxH }} className="flex items-start">
+          {GALLERY.map(([src, alt], i) => (
+            <GallerySlide key={i} index={i} n={n} vw={vw} progress={p} src={src} alt={alt} last={i === n - 1} />
+          ))}
+        </motion.div>
+        <GalleryCounter progress={p} n={n} />
+      </div>
+    </div>
+  )
+}
+
+function GallerySlide({ index, n, vw, progress, src, alt, last }) {
+  const { gap } = gallerySizes(vw)
+  const width = useTransform(progress, (v) => galleryLayout(v, vw, n).w[index])
+  const height = useTransform(progress, (v) => galleryLayout(v, vw, n).h[index])
+  // inner parallax: the photo drifts against the track for depth
+  const imgX = useTransform(progress, (v) => `${clamp((index / (n - 1) - v) * 30, -12, 12)}%`)
+  return (
+    <motion.div
+      style={{ width, height, marginRight: last ? 0 : gap }}
+      className="relative shrink-0 overflow-hidden bg-surface-50"
+      initial={{ opacity: 0, y: 80 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 1, ease: EASE, delay: index * 0.06 }}
+    >
+      <motion.img src={src} alt={alt} loading="lazy" decoding="async" draggable="false" style={{ x: imgX, scale: 1.3 }} className="absolute inset-0 h-full w-full object-cover" />
+    </motion.div>
+  )
+}
+
+function GalleryCounter({ progress, n }) {
+  const label = useTransform(progress, (v) => String(Math.round(clamp((v - 0.04) / 0.9, 0, 1) * (n - 1)) + 1).padStart(2, '0'))
+  const bar = useTransform(progress, [0, 1], [0, 1])
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-8 container-site flex items-center gap-4 text-[14px] font-medium text-brand-900">
+      <motion.span className="tabular-nums">{label}</motion.span>
+      <span className="relative h-px flex-1 bg-brand-200">
+        <motion.span style={{ scaleX: bar }} className="absolute inset-0 origin-left bg-brand-900" />
+      </span>
+      <span className="tabular-nums">{String(n).padStart(2, '0')}</span>
+    </div>
   )
 }
 
@@ -395,7 +471,7 @@ function OurProducts() {
         </div>
         <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {BESTSELLERS.map((p, i) => (
-            <ProductCard key={p.id} product={p} image={p.homeImage} index={i} badge={false} wishlist={false} />
+            <ProductCard key={p.id} product={p} image={p.homeImage} index={i} badge={false} />
           ))}
         </div>
       </div>

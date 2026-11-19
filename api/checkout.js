@@ -2,19 +2,10 @@
 // Prices always come from the server-side catalog; the browser only sends ids + quantities.
 // Card data never touches this site: customers pay on Stripe's PCI-DSS hosted page.
 import Stripe from 'stripe'
-import { guard, send, clean, EMAIL_RE } from './_lib.js'
+import { guard, send, clean, EMAIL_RE, siteOrigin } from './_lib.js'
 import { priceCart } from '../src/data/catalog.js'
 
 const COUNTRIES = ['US', 'CA', 'GB', 'IE', 'FR', 'DE', 'ES', 'IT', 'NL', 'SE', 'DK', 'NO', 'CH', 'AU', 'NZ', 'AE', 'SG', 'JP', 'IN', 'BD']
-
-function siteOrigin(req) {
-  const configured = (process.env.SITE_URL || '').replace(/\/$/, '')
-  if (/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(configured)) return configured
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '')
-  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return null
-  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)
-  return `${local ? 'http' : 'https'}://${host}`
-}
 
 export default async function handler(req, res) {
   const body = await guard(req, res, { limit: 15, name: 'checkout' })

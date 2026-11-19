@@ -108,3 +108,28 @@ export async function forward(payload) {
     // Delivery failures are swallowed so the visitor still gets a clean response.
   }
 }
+
+/** Public origin for redirects: SITE_URL when valid, otherwise the validated request host. */
+export function siteOrigin(req) {
+  const configured = (process.env.SITE_URL || '').replace(/\/$/, '')
+  if (/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(configured)) return configured
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return null
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)
+  return `${local ? 'http' : 'https'}://${host}`
+}
+
+/** Unguessable, human-friendly order reference, e.g. AST-7K3QF9XM. */
+export function orderRef() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const bytes = crypto.getRandomValues(new Uint8Array(8))
+  return 'AST-' + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('')
+}
+
+export const bkashConfigured = () =>
+  ['BKASH_APP_KEY', 'BKASH_APP_SECRET', 'BKASH_USERNAME', 'BKASH_PASSWORD'].every((k) => process.env[k])
+
+export const usdToBdt = (cents) => {
+  const rate = Number(process.env.BKASH_USD_RATE) || 122
+  return ((cents / 100) * rate).toFixed(2)
+}
