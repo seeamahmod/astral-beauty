@@ -92,7 +92,7 @@ export default function Header() {
                     onClick={() => setMenuOpen((o) => !o)}
                   >
                     <span className="link-underline">{item.label}</span>
-                    <ChevronDownOutline24 className={`size-5 transition-transform duration-300 ${menuOpen ? 'rotate-180' : ''}`} strokeWidth={1.5} />
+                    <ChevronDownOutline24 className={`size-[18px] transition-transform duration-300 ${menuOpen ? 'rotate-180' : ''}`} strokeWidth={1} />
                   </button>
                   <AnimatePresence>
                     {menuOpen && (
