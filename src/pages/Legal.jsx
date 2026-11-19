@@ -9,7 +9,7 @@ const PAGES = {
   privacy: {
     title: 'Privacy policy',
     sections: [
-      ['What we collect', ['When you place an order, our payment partners (Stripe and PayPal) collect your name, shipping address and payment details on their own secure pages. We receive your email, order contents and shipping address to fulfil your order. We never receive or store your full card number.']],
+      ['What we collect', ['When you place an order we collect your name, email, phone, shipping address and order contents to fulfil and track it. We never receive or store full card or account numbers, PINs or security codes; only the last four digits are kept for your receipt.']],
       ['Contact and newsletter', ['If you contact us or join our newsletter, we store your name, email and message only to reply to you or send the updates you asked for. You can unsubscribe at any time from any email.']],
       ['Cookies and storage', ['We do not use advertising or tracking cookies. Your bag and wishlist are saved in your own browser’s local storage so they persist between visits; they never leave your device until you check out.']],
       ['Your rights', ['You may request access to, correction of, or deletion of your personal data at any time by emailing help@astralbeauty.com. We respond within 30 days.']],
@@ -21,7 +21,7 @@ const PAGES = {
     sections: [
       ['Using this site', ['By using astralbeauty.com you agree to these terms. Content on this site is provided for general information and may change without notice.']],
       ['Orders and pricing', ['All prices are in US dollars and include applicable discounts. Prices are verified on our servers at checkout. We reserve the right to cancel orders affected by obvious pricing errors and will refund you in full.']],
-      ['Payments', ['Payments are processed securely by Stripe and PayPal. Your order is confirmed once payment is authorised.']],
+      ['Payments', ['We accept cards, Google Pay, Apple Pay, PayPal, bKash, bank transfer and cash on delivery. Your order is confirmed as soon as you place it, and your receipt is shown straight away.']],
       ['Product use', ['Please read ingredient lists before use and perform a patch test. Discontinue use if irritation occurs. Our products are for external use only.']],
       ['Liability', ['To the extent permitted by law, our liability for any claim is limited to the value of the order in question.']],
     ],
@@ -29,7 +29,7 @@ const PAGES = {
   shipping: {
     title: 'Shipping & returns',
     sections: [
-      ['Shipping', ['Orders ship within 24 hours on business days from our studio.', 'Free worldwide shipping on orders over $500; a flat $5.95 applies otherwise.', 'Standard delivery takes 3–7 business days. A tracking link is emailed as soon as your parcel ships.']],
+      ['Shipping', ['Orders ship within 24 hours on business days from our studio.', 'Free worldwide shipping on orders over $500; a flat $5.95 applies otherwise.', 'Standard delivery takes 3–7 business days. Track your parcel any time on our order tracking page with your order number and email.']],
       ['Returns', ['Unopened products may be returned within 14 days of delivery for a full refund.', 'If an opened product doesn’t suit your skin, contact us within 14 days — we’ll offer an exchange or store credit.']],
       ['Refunds', ['Refunds are issued to your original payment method within 5 business days of receiving your return.']],
       ['Damaged items', ['If anything arrives damaged, email a photo to help@astralbeauty.com within 7 days and we’ll send a replacement at no cost.']],

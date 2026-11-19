@@ -63,12 +63,12 @@ export default function Header() {
 
   return (
     <>
-      <div className="flex h-11 items-center justify-center bg-brand-900 px-4 text-center">
+      <div className="flex h-11 items-center justify-center bg-brand-900 px-4 text-center print:hidden">
         <p className="t-button-md text-[13px] uppercase text-topbar-text sm:text-body-md">Free worldwide shipping on orders over $500</p>
       </div>
 
       <motion.header
-        className={`sticky top-0 z-40 bg-white transition-shadow duration-300 ${scrolled ? 'shadow-[0_1px_0_rgba(69,48,48,0.08)]' : ''}`}
+        className={`sticky top-0 z-40 bg-white transition-shadow duration-300 print:hidden ${scrolled ? 'shadow-[0_1px_0_rgba(69,48,48,0.08)]' : ''}`}
         animate={{ y: hidden ? '-100%' : '0%' }}
         transition={{ duration: 0.45, ease: EASE }}
       >

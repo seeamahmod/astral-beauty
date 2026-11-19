@@ -31,7 +31,7 @@ const HELP = [
 
 export default function Footer() {
   return (
-    <footer>
+    <footer className="print:hidden">
       <InstagramBand />
       <div className="flex flex-col lg:flex-row">
         <div className="flex flex-1 flex-col gap-16 bg-brand-900 px-4 py-14 sm:px-6 md:p-12 lg:gap-[116px] xl:p-[60px]">

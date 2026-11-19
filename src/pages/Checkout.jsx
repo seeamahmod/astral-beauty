@@ -1,40 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useShop } from '../context/ShopContext.jsx'
 import { getProduct } from '../data/products.js'
-import { formatPrice, priceCart } from '../data/catalog.js'
+import { formatPrice } from '../data/catalog.js'
 import { postJson, useDocumentTitle, EMAIL_RE } from '../lib/utils.js'
 import { Breadcrumbs } from '../components/PageHero.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
 import { OrderSummary } from './Cart.jsx'
 import {
   AmericanExpressColored32, AppleColored32, BankAccountColored32, DiscoverColored32, GooglePayColored32, LockOutline24,
-  MastercardColored32, MoneyBillOutline24, PaypalColored32, VisaColored32, CreditCardOutline24, ShieldLockOutline24,
-  CircleInfoOutline24, BankingMobileOutline24,
+  MastercardColored32, MoneyBillOutline24, PaypalColored32, VisaColored32, ShieldLockOutline24, CircleInfoOutline24,
 } from '../components/icons'
 
-const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID || 'test'
-
-let paypalPromise
-function loadPayPal() {
-  if (window.paypal) return Promise.resolve(window.paypal)
-  if (paypalPromise) return paypalPromise
-  paypalPromise = new Promise((resolve, reject) => {
-    const s = document.createElement('script')
-    const params = new URLSearchParams({ 'client-id': PAYPAL_CLIENT_ID, currency: 'USD', intent: 'capture', components: 'buttons' })
-    s.src = `https://www.paypal.com/sdk/js?${params}`
-    s.async = true
-    s.onload = () => (window.paypal ? resolve(window.paypal) : reject(new Error('PayPal unavailable')))
-    s.onerror = () => { paypalPromise = undefined; reject(new Error('PayPal failed to load')) }
-    document.head.appendChild(s)
-  })
-  return paypalPromise
-}
-
-function saveReceipt(receipt) {
-  try { sessionStorage.setItem('astra:receipt', JSON.stringify(receipt)) } catch { /* ignore */ }
-}
+export const RECEIPT_KEY = 'astra:receipt'
 
 function BkashMark({ className = '' }) {
   return (
@@ -44,15 +23,26 @@ function BkashMark({ className = '' }) {
   )
 }
 
-const METHODS = [
-  { id: 'card', title: 'Credit / debit card', sub: 'Visa, Mastercard, Amex, Discover', via: 'stripe', icons: [VisaColored32, MastercardColored32, AmericanExpressColored32, DiscoverColored32] },
-  { id: 'googlepay', title: 'Google Pay', sub: 'Fast checkout on Android & Chrome', via: 'stripe', icons: [GooglePayColored32] },
-  { id: 'applepay', title: 'Apple Pay', sub: 'Pay with Face ID or Touch ID', via: 'stripe', icons: [AppleColored32] },
-  { id: 'paypal', title: 'PayPal', sub: 'PayPal balance, Pay Later or card', via: 'paypal', icons: [PaypalColored32] },
-  { id: 'bkash', title: 'bKash', sub: 'Pay in BDT from your bKash wallet', via: 'bkash', badge: <BkashMark /> },
-  { id: 'bank', title: 'Bank transfer', sub: 'Direct transfer to our bank account', via: 'order', icons: [BankAccountColored32] },
-  { id: 'cod', title: 'Cash on delivery', sub: 'Pay in cash when your order arrives', via: 'order', lineIcon: MoneyBillOutline24 },
+// Demo payments: every field takes digits only, any numbers work and nothing is charged.
+// `fields`: [key, label, minDigits, maxDigits, placeholder, format?]. The first field's last 4 digits go on the receipt.
+const groups4 = (d) => d.replace(/(\d{4})(?=\d)/g, '$1 ')
+const expiry = (d) => (d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d)
+export const METHODS = [
+  { id: 'card', title: 'Credit / debit card', sub: 'Visa, Mastercard, Amex, Discover', icons: [VisaColored32, MastercardColored32, AmericanExpressColored32, DiscoverColored32],
+    fields: [['number', 'Card number', 12, 19, '4242 4242 4242 4242', groups4], ['expiry', 'Expiry (MM/YY)', 4, 4, '12/28', expiry], ['cvc', 'CVC', 3, 4, '123']] },
+  { id: 'googlepay', title: 'Google Pay', sub: 'Pay with the card saved in Google Pay', icons: [GooglePayColored32],
+    fields: [['number', 'Phone number linked to Google Pay', 8, 15, '01711000000'], ['pin', 'Google Pay PIN', 4, 6, '••••']] },
+  { id: 'applepay', title: 'Apple Pay', sub: 'Pay with the card in your Apple Wallet', icons: [AppleColored32],
+    fields: [['number', 'Phone number linked to Apple Pay', 8, 15, '01711000000'], ['pin', 'Device passcode', 4, 6, '••••']] },
+  { id: 'paypal', title: 'PayPal', sub: 'PayPal balance or linked card', icons: [PaypalColored32],
+    fields: [['number', 'PayPal account number', 8, 15, '12345678'], ['pin', 'PayPal PIN', 4, 6, '••••']] },
+  { id: 'bkash', title: 'bKash', sub: 'Pay from your bKash wallet', badge: <BkashMark />,
+    fields: [['number', 'bKash wallet number', 11, 11, '01XXXXXXXXX'], ['pin', 'bKash PIN', 4, 5, '•••••'], ['otp', 'Verification code (OTP)', 6, 6, '123456']] },
+  { id: 'bank', title: 'Bank transfer', sub: 'Pay from your bank account', icons: [BankAccountColored32],
+    fields: [['number', 'Account number', 8, 18, '0123456789'], ['routing', 'Routing / sort code', 6, 11, '021000021']] },
+  { id: 'cod', title: 'Cash on delivery', sub: 'Pay in cash when your order arrives', lineIcon: MoneyBillOutline24, fields: [] },
 ]
+const SECRET = new Set(['pin', 'cvc', 'otp'])
 
 const COUNTRIES = [
   ['BD', 'Bangladesh'], ['US', 'United States'], ['GB', 'United Kingdom'], ['CA', 'Canada'], ['AU', 'Australia'], ['IN', 'India'],
@@ -60,51 +50,25 @@ const COUNTRIES = [
   ['IT', 'Italy'], ['ES', 'Spain'], ['NL', 'Netherlands'], ['SE', 'Sweden'], ['IE', 'Ireland'], ['JP', 'Japan'], ['NZ', 'New Zealand'],
 ]
 const PHONE_RE = /^[+()\-.\s\d]{7,20}$/
-const BD_MOBILE_RE = /^(?:\+?88)?01[3-9]\d{8}$/
 const emptyAddress = { name: '', phone: '', line1: '', city: '', postal: '', country: 'BD' }
+
+// After a failed check, bring the first field that needs attention into view.
+const focusFirstError = () => requestAnimationFrame(() => {
+  const el = document.querySelector('[aria-invalid="true"]')
+  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }) }
+})
 
 export default function Checkout() {
   useDocumentTitle('Secure Checkout')
   const { cart, totals, clearCart } = useShop()
-  const [params] = useSearchParams()
   const navigate = useNavigate()
-  const [config, setConfig] = useState(null)
   const [email, setEmail] = useState('')
-  const [emailError, setEmailError] = useState('')
-  const [method, setMethod] = useState('card')
   const [address, setAddress] = useState(emptyAddress)
+  const [method, setMethod] = useState('card')
+  const [pay, setPay] = useState({})
   const [errors, setErrors] = useState({})
-  const [bkashForm, setBkashForm] = useState({ bkashNumber: '', trxId: '' })
   const [website, setWebsite] = useState('')
-  const initial = params.get('cancelled') ? 'Payment was cancelled — your bag is still here.' : params.get('failed') ? 'The payment didn’t go through. Please try again or choose another method.' : ''
-  const [status, setStatus] = useState({ state: 'idle', message: initial })
-
-  useEffect(() => {
-    let alive = true
-    fetch('/api/payment-config', { signal: AbortSignal.timeout(8000) })
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then((c) => alive && setConfig(c || { stripe: false, bkash: false, bank: null, cod: false, offline: true }))
-    return () => { alive = false }
-  }, [])
-
-  // A method is unavailable only once we know the store config says so.
-  const isAvailable = (m) => !config || (m.via === 'stripe' ? !!config.stripe : m.via === 'bkash' ? !!config.bkash : m.id === 'cod' ? config.cod !== false : true)
-  useEffect(() => {
-    if (!config) return
-    const cur = METHODS.find((m) => m.id === method)
-    if (cur && !isAvailable(cur)) {
-      const first = METHODS.find(isAvailable)
-      if (first) setMethod(first.id)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config])
-
-  // After a failed check, bring the first field that needs attention into view.
-  const focusFirstError = () => requestAnimationFrame(() => {
-    const el = document.querySelector('[aria-invalid="true"]')
-    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }) }
-  })
+  const [status, setStatus] = useState({ state: 'idle', message: '' })
 
   if (cart.length === 0) {
     return (
@@ -120,87 +84,50 @@ export default function Checkout() {
   }
 
   const current = METHODS.find((m) => m.id === method)
-  const emailValid = EMAIL_RE.test(email.trim())
-  const bkashOnline = method === 'bkash' && config?.bkash === 'api'
-  const needsAddress = current.via === 'order' || (method === 'bkash' && Boolean(config?.bkash))
-  const bdt = config ? ((totals.total / 100) * (config.bkashRate || 122)).toFixed(2) : null
+  const setAddr = (k) => (e) => setAddress((a) => ({ ...a, [k]: e.target.value }))
+  const setDigits = (k, max) => (e) => setPay((p) => ({ ...p, [`${method}.${k}`]: e.target.value.replace(/\D/g, '').slice(0, max) }))
+  const digits = (k) => pay[`${method}.${k}`] || ''
 
-  const checkEmail = () => {
-    if (!emailValid) { setEmailError('Please enter a valid email for your receipt.'); return false }
-    setEmailError('')
-    return true
-  }
-
-  function validateAddress() {
+  function validate() {
     const e = {}
+    if (!EMAIL_RE.test(email.trim())) e.email = 'Please enter a valid email address.'
     if (!address.name.trim()) e.name = 'Please enter your full name.'
     if (!PHONE_RE.test(address.phone.trim())) e.phone = 'Please enter a valid phone number.'
     if (address.line1.trim().length < 4) e.line1 = 'Please enter your street address.'
     if (address.city.trim().length < 2) e.city = 'Please enter your city.'
-    if (!address.country) e.country = 'Please choose your country.'
-    if (method === 'bkash' && !bkashOnline) {
-      if (!BD_MOBILE_RE.test(bkashForm.bkashNumber.replace(/[\s-]/g, ''))) e.bkashNumber = 'Enter the bKash number you paid from (01XXXXXXXXX).'
-      if (!/^[A-Za-z0-9]{8,12}$/.test(bkashForm.trxId.trim())) e.trxId = 'Enter the transaction ID from your bKash SMS.'
+    for (const [k, label, min, max] of current.fields) {
+      if (digits(k).length < min) e[`pay.${k}`] = min === max ? `${label} must be ${min} digits.` : `${label} must be at least ${min} digits.`
+    }
+    if (method === 'card' && !e['pay.expiry']) {
+      const mm = Number(digits('expiry').slice(0, 2))
+      if (mm < 1 || mm > 12) e['pay.expiry'] = 'Enter a month from 01 to 12.'
     }
     setErrors(e)
     return Object.keys(e).length === 0
   }
 
-  const unavailable = (msg) => setStatus({ state: 'error', message: msg })
-
-  async function payWithStripe() {
-    if (!checkEmail()) return focusFirstError()
+  async function placeOrder(ev) {
+    ev.preventDefault()
+    if (!validate()) return focusFirstError()
     setStatus({ state: 'loading', message: '' })
-    const res = await postJson('/api/checkout', { email: email.trim(), items: cart, method })
-    if (res.ok && typeof res.data.url === 'string' && res.data.url.startsWith('https://checkout.stripe.com/')) {
-      saveReceipt({ provider: current.title, ref: res.data.ref, email: email.trim(), total: totals.total, items: cart })
-      window.location.assign(res.data.url)
-      return
-    }
-    if (res.data?.code === 'stripe_not_configured' || res.status === 404) {
-      return unavailable(`${current.title} via Stripe isn’t switched on for this store yet. Please choose PayPal, bKash, bank transfer or cash on delivery.`)
-    }
-    unavailable(res.data?.error || 'We could not start the payment. Please try again.')
-  }
-
-  async function payWithBkashOnline() {
-    const okEmail = checkEmail()
-    const okAddr = validateAddress()
-    if (!okEmail || !okAddr) return focusFirstError()
-    setStatus({ state: 'loading', message: '' })
-    const res = await postJson('/api/bkash', { email: email.trim(), items: cart, address: { ...address, name: address.name.trim(), phone: address.phone.trim(), line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() } })
-    if (res.ok && typeof res.data.url === 'string' && /^https:\/\/([a-z0-9-]+\.)*(bka\.sh|bkash\.com)\//i.test(res.data.url)) {
-      saveReceipt({ provider: 'bKash', ref: res.data.ref, email: email.trim(), total: totals.total, items: cart })
-      window.location.assign(res.data.url)
-      return
-    }
-    if (res.data?.errors) { setErrors(res.data.errors); focusFirstError() }
-    unavailable(res.data?.error || 'Please check the highlighted fields.')
-  }
-
-  async function placeOrder() {
-    const okEmail = checkEmail()
-    const okAddr = validateAddress()
-    if (!okEmail || !okAddr) return focusFirstError()
-    setStatus({ state: 'loading', message: '' })
+    const first = current.fields[0]?.[0]
     const res = await postJson('/api/order', {
       method, email: email.trim(), items: cart, website,
       address: { ...address, name: address.name.trim(), phone: address.phone.trim(), line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() },
-      ...(method === 'bkash' ? { bkashNumber: bkashForm.bkashNumber.trim(), trxId: bkashForm.trxId.trim() } : {}),
+      // Only the last four digits ever leave the browser — never full numbers, PINs, CVCs or OTPs.
+      ...(first ? { last4: digits(first).slice(-4) } : {}),
     })
-    if (res.ok) {
-      saveReceipt({ provider: current.title, method, ref: res.data.ref, email: email.trim(), total: totals.total, bank: config?.bank || null })
+    if (res.ok && res.data?.order) {
+      try { sessionStorage.setItem(RECEIPT_KEY, JSON.stringify({ ...res.data.order, methodTitle: current.title })) } catch { /* ignore */ }
       clearCart()
-      navigate(`/checkout/success?provider=${method}`)
+      navigate('/checkout/success')
       return
     }
     if (res.data?.errors) { setErrors(res.data.errors); focusFirstError() }
-    unavailable(res.status === 404 ? 'Ordering is only available on the live site.' : res.data?.error || 'Please check the highlighted fields.')
+    setStatus({ state: 'error', message: res.status === 404 ? 'Ordering is only available on the live site.' : res.data?.error || 'Please check the highlighted fields.' })
   }
 
-  const setAddr = (k) => (e) => setAddress((a) => ({ ...a, [k]: e.target.value }))
   const loading = status.state === 'loading'
-
   const summaryItems = (
     <ul className="flex max-h-72 flex-col gap-4 overflow-y-auto">
       {cart.map(({ id, qty }) => {
@@ -230,25 +157,68 @@ export default function Checkout() {
         </div>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_420px]">
-          <div className="flex flex-col gap-10">
+          <form onSubmit={placeOrder} noValidate className="flex flex-col gap-10">
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-4 t-title-card">1. Contact</legend>
-              <label htmlFor="co-email" className="field-label">Email for your receipt</label>
-              <input
-                id="co-email" type="email" inputMode="email" autoComplete="email" maxLength={254}
-                value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => email && checkEmail()}
-                aria-invalid={!!emailError} aria-describedby="co-email-err" className="field border-brand-200" placeholder="you@example.com"
-              />
-              <p id="co-email-err" className="field-error" role={emailError ? 'alert' : undefined}>{emailError}</p>
+              <Input id="co-email" label="Email address" type="email" inputMode="email" autoComplete="email" maxLength={254} placeholder="you@example.com"
+                value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} required />
+              <p className="text-[14px] text-text-muted">You’ll need it with your order number to track your order.</p>
             </fieldset>
 
             <fieldset>
-              <legend className="mb-4 t-title-card">2. Payment Method</legend>
+              <legend className="mb-4 t-title-card">2. Delivery</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input id="ad-name" label="Full name" error={errors.name} value={address.name} onChange={setAddr('name')} autoComplete="name" maxLength={80} />
+                <Input id="ad-phone" label="Phone" error={errors.phone} value={address.phone} onChange={setAddr('phone')} autoComplete="tel" inputMode="tel" maxLength={20} />
+                <Input id="ad-line1" label="Street address" error={errors.line1} value={address.line1} onChange={setAddr('line1')} autoComplete="address-line1" maxLength={120} wide />
+                <Input id="ad-city" label="City" error={errors.city} value={address.city} onChange={setAddr('city')} autoComplete="address-level2" maxLength={60} />
+                <Input id="ad-postal" label="Postal code (optional)" value={address.postal} onChange={setAddr('postal')} autoComplete="postal-code" maxLength={12} />
+                <div className="sm:col-span-2">
+                  <label htmlFor="ad-country" className="field-label">Country</label>
+                  <select id="ad-country" className="field cursor-pointer border-brand-200" value={address.country} onChange={setAddr('country')} autoComplete="country">
+                    {COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="mb-4 t-title-card">3. Payment</legend>
               <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method">
                 {METHODS.map((m) => (
-                  <MethodTile key={m.id} m={m} active={method === m.id} disabled={!isAvailable(m)} onClick={() => { setMethod(m.id); setStatus({ state: 'idle', message: '' }); setErrors({}) }} />
+                  <MethodTile key={m.id} m={m} active={method === m.id} onClick={() => { setMethod(m.id); setStatus({ state: 'idle', message: '' }); setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith('pay.')))) }} />
                 ))}
               </div>
+
+              <motion.div key={method} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }} className="mt-6 flex flex-col gap-5 bg-surface-50 p-5 sm:p-6">
+                {current.fields.length > 0 ? (
+                  <>
+                    <Notice>Demo payment: type any numbers. Nothing is charged, and only the last 4 digits are kept for your receipt.</Notice>
+                    <div className={`grid gap-4 ${current.fields.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+                      {current.fields.map(([k, label, , max, placeholder, format]) => {
+                        const v = digits(k)
+                        return (
+                          <Input
+                            key={`${method}-${k}`}
+                            id={`pay-${k}`}
+                            label={label}
+                            error={errors[`pay.${k}`]}
+                            value={format ? format(v) : v}
+                            onChange={setDigits(k, max)}
+                            inputMode="numeric"
+                            autoComplete="off"
+                            type={SECRET.has(k) ? 'password' : 'text'}
+                            maxLength={max + (format ? Math.ceil(max / 4) : 0)}
+                            placeholder={placeholder}
+                          />
+                        )
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <p className="flex items-start gap-3 t-body-md text-text-muted"><MoneyBillOutline24 className="mt-0.5 size-6 shrink-0 text-brand-900" strokeWidth={1.5} /> Pay {formatPrice(totals.total)} in cash to the courier when your order arrives. Please keep the exact amount ready.</p>
+                )}
+              </motion.div>
 
               <AnimatePresence>
                 {status.message && (
@@ -258,93 +228,15 @@ export default function Checkout() {
                 )}
               </AnimatePresence>
 
-              <AnimatePresence mode="wait">
-                <motion.div key={method} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.4, ease: EASE }} className="mt-6 flex flex-col gap-5 bg-surface-50 p-5 sm:p-6">
-                  {current.via === 'stripe' && (
-                    <>
-                      <p className="flex items-start gap-3 t-body-md text-text-muted">
-                        <CreditCardOutline24 className="mt-0.5 size-6 shrink-0 text-brand-900" strokeWidth={1.5} />
-                        {method === 'card' && 'You’ll enter your card on Stripe’s secure, PCI-DSS Level 1 page. Your card details never touch our servers.'}
-                        {method === 'googlepay' && 'Stripe’s secure page will show the Google Pay button on supported Android devices and Chrome.'}
-                        {method === 'applepay' && 'Stripe’s secure page will show the Apple Pay button on Safari, iPhone, iPad and Mac.'}
-                      </p>
-                      {config && !config.stripe && <Notice>Stripe isn’t connected on this store yet, so this option can’t take payments right now.</Notice>}
-                      <button type="button" className="btn-dark w-full" onClick={payWithStripe} disabled={loading}>
-                        {loading ? 'Connecting to Stripe…' : `Pay ${formatPrice(totals.total)} with ${current.title.replace('Credit / debit card', 'Card')}`}
-                      </button>
-                    </>
-                  )}
-
-                  {method === 'paypal' && <PayPalButtons email={email} onBeforePay={checkEmail} emailValid={emailValid} />}
-
-                  {method === 'bkash' && config?.bkash === 'api' && (
-                    <>
-                      <p className="t-body-md text-text-muted">You’ll be taken to bKash to approve <strong className="text-brand-900">৳{bdt}</strong> with your bKash PIN and OTP.</p>
-                    </>
-                  )}
-                  {method === 'bkash' && config?.bkash === 'manual' && (
-                    <ol className="flex list-decimal flex-col gap-1 pl-5 t-body-md text-brand-900">
-                      <li>Open the bKash app and choose <strong>Send Money</strong>.</li>
-                      <li>Send <strong>৳{bdt}</strong> to <strong className="tabular-nums">{config.bkashNumber}</strong>.</li>
-                      <li>Enter your bKash number and the transaction ID below, then place your order.</li>
-                    </ol>
-                  )}
-                  {method === 'bkash' && config && !config.bkash && <Notice>bKash isn’t connected on this store yet. Please choose another method for now.</Notice>}
-
-                  {method === 'bank' && (
-                    config?.bank ? (
-                      <dl className="grid gap-x-6 gap-y-2 text-[15px] sm:grid-cols-2">
-                        {[['Bank', config.bank.bankName], ['Account name', config.bank.accountName], ['Account number', config.bank.accountNumber], ['Branch', config.bank.branch], ['SWIFT', config.bank.swift], ['Routing', config.bank.routing]]
-                          .filter(([, v]) => v).map(([k, v]) => (<div key={k}><dt className="text-text-muted">{k}</dt><dd className="font-medium break-all">{v}</dd></div>))}
-                      </dl>
-                    ) : (
-                      <p className="flex items-start gap-3 t-body-md text-text-muted"><BankingMobileOutline24 className="mt-0.5 size-6 shrink-0 text-brand-900" strokeWidth={1.5} /> Place your order and we’ll email our bank details with your order reference. We ship as soon as the transfer arrives.</p>
-                    )
-                  )}
-                  {method === 'cod' && (
-                    <p className="flex items-start gap-3 t-body-md text-text-muted"><MoneyBillOutline24 className="mt-0.5 size-6 shrink-0 text-brand-900" strokeWidth={1.5} /> Pay {formatPrice(totals.total)} in cash to the courier when your order arrives. Please keep the exact amount ready.</p>
-                  )}
-
-                  {needsAddress && (
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <p className="t-title-product sm:col-span-2">Delivery details</p>
-                      {method === 'bkash' && !bkashOnline && (
-                        <>
-                          <Input id="bk-num" label="Your bKash number" error={errors.bkashNumber} value={bkashForm.bkashNumber} onChange={(e) => setBkashForm((f) => ({ ...f, bkashNumber: e.target.value }))} inputMode="tel" maxLength={16} placeholder="01XXXXXXXXX" />
-                          <Input id="bk-trx" label="Transaction ID" error={errors.trxId} value={bkashForm.trxId} onChange={(e) => setBkashForm((f) => ({ ...f, trxId: e.target.value.toUpperCase() }))} maxLength={12} placeholder="e.g. 9BG4R7KQ2D" autoComplete="off" />
-                        </>
-                      )}
-                      <Input id="ad-name" label="Full name" error={errors.name} value={address.name} onChange={setAddr('name')} autoComplete="name" maxLength={80} />
-                      <Input id="ad-phone" label="Phone" error={errors.phone} value={address.phone} onChange={setAddr('phone')} autoComplete="tel" inputMode="tel" maxLength={20} />
-                      <Input id="ad-line1" label="Street address" error={errors.line1} value={address.line1} onChange={setAddr('line1')} autoComplete="address-line1" maxLength={120} wide />
-                      <Input id="ad-city" label="City" error={errors.city} value={address.city} onChange={setAddr('city')} autoComplete="address-level2" maxLength={60} />
-                      <Input id="ad-postal" label="Postal code (optional)" value={address.postal} onChange={setAddr('postal')} autoComplete="postal-code" maxLength={12} />
-                      <div className="sm:col-span-2">
-                        <label htmlFor="ad-country" className="field-label">Country</label>
-                        <select id="ad-country" className="field cursor-pointer border-brand-200" value={address.country} onChange={setAddr('country')} autoComplete="country">
-                          {COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
-                        </select>
-                      </div>
-                      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={website} onChange={(e) => setWebsite(e.target.value)} />
-                      {bkashOnline ? (
-                        <button type="button" className="btn w-full bg-[#e2136e] text-[17px] font-medium text-white hover:bg-[#c10f5d] sm:col-span-2" onClick={payWithBkashOnline} disabled={loading}>
-                          {loading ? 'Connecting to bKash…' : `Pay ৳${bdt} with bKash`}
-                        </button>
-                      ) : (
-                      <button type="button" className="btn-dark w-full sm:col-span-2" onClick={placeOrder} disabled={loading}>
-                        {loading ? 'Placing order…' : method === 'cod' ? `Place order · Pay ${formatPrice(totals.total)} on delivery` : `Place order · ${formatPrice(totals.total)}`}
-                      </button>
-                      )}
-                    </div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-
-              <p className="mt-6 flex items-center gap-2 text-[14px] text-text-muted">
-                <ShieldLockOutline24 className="size-5 shrink-0" strokeWidth={1.5} /> <span>Prices are verified on our server. By paying you agree to our <Link to="/terms" className="underline">Terms</Link>.</span>
+              <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={website} onChange={(e) => setWebsite(e.target.value)} />
+              <button type="submit" className="btn-dark mt-6 w-full" disabled={loading}>
+                {loading ? 'Placing your order…' : method === 'cod' ? `Place order · Pay ${formatPrice(totals.total)} on delivery` : `Pay ${formatPrice(totals.total)} with ${current.title.replace('Credit / debit card', 'card')}`}
+              </button>
+              <p className="mt-4 flex items-center gap-2 text-[14px] text-text-muted">
+                <ShieldLockOutline24 className="size-5 shrink-0" strokeWidth={1.5} /> <span>Prices are verified on our server. By placing your order you agree to our <Link to="/terms" className="underline">Terms</Link>.</span>
               </p>
             </fieldset>
-          </div>
+          </form>
 
           <OrderSummary totals={totals} compactItems={summaryItems} />
         </div>
@@ -388,20 +280,18 @@ function Input({ id, label, error, wide, ...props }) {
   )
 }
 
-function MethodTile({ m, active, disabled, onClick }) {
+function MethodTile({ m, active, onClick }) {
   const LineIcon = m.lineIcon
   return (
     <button
       type="button"
       role="radio"
       aria-checked={active}
-      aria-disabled={disabled || undefined}
-      disabled={disabled}
       onClick={onClick}
-      className={`flex flex-col items-start gap-2 border p-4 text-left transition-colors sm:p-5 disabled:cursor-not-allowed disabled:opacity-50 ${active ? 'border-brand-900 bg-brand-100/40' : 'border-brand-200 hover:border-brand-300'}`}
+      className={`flex flex-col items-start gap-2 border p-4 text-left transition-colors sm:p-5 ${active ? 'border-brand-900 bg-brand-100/40' : 'border-brand-200 hover:border-brand-300'}`}
     >
       <span className="flex w-full items-center justify-between gap-3">
-        <span className="t-title-product">{m.title}{disabled && <span className="ml-2 align-middle text-[12px] font-normal text-text-muted">Not available yet</span>}</span>
+        <span className="t-title-product">{m.title}</span>
         <span className={`grid size-5 shrink-0 place-items-center rounded-full border ${active ? 'border-brand-900' : 'border-brand-300'}`}>
           {active && <motion.span layoutId="pay-dot" className="size-2.5 rounded-full bg-brand-900" />}
         </span>
@@ -411,87 +301,7 @@ function MethodTile({ m, active, disabled, onClick }) {
         {m.icons?.map((Icon, i) => <Icon key={i} />)}
         {m.badge}
         {LineIcon && <LineIcon className="size-7" strokeWidth={1.4} />}
-        {m.via === 'stripe' && <span className="ml-1 text-[12px] text-text-muted">via Stripe</span>}
       </span>
     </button>
-  )
-}
-
-function PayPalButtons({ email, onBeforePay, emailValid }) {
-  const { cart, clearCart } = useShop()
-  const navigate = useNavigate()
-  const ref = useRef(null)
-  const [state, setState] = useState('loading')
-  const cartRef = useRef(cart)
-  const emailRef = useRef(email)
-  const validRef = useRef(emailValid)
-  const beforeRef = useRef(onBeforePay)
-  beforeRef.current = onBeforePay
-  cartRef.current = cart
-  emailRef.current = email
-  validRef.current = emailValid
-
-  useEffect(() => {
-    let buttons
-    let cancelled = false
-    loadPayPal()
-      .then((paypal) => {
-        if (cancelled || !ref.current) return
-        buttons = paypal.Buttons({
-          style: { layout: 'vertical', color: 'black', shape: 'rect', label: 'pay', height: 52 },
-          onClick: (_data, actions) => (validRef.current ? actions.resolve() : (beforeRef.current(), actions.reject())),
-          createOrder: (_data, actions) => {
-            const { lines, subtotal, shipping, total } = priceCart(cartRef.current)
-            return actions.order.create({
-              intent: 'CAPTURE',
-              purchase_units: [{
-                description: 'Astrál Beauty order',
-                amount: {
-                  currency_code: 'USD',
-                  value: (total / 100).toFixed(2),
-                  breakdown: {
-                    item_total: { currency_code: 'USD', value: (subtotal / 100).toFixed(2) },
-                    shipping: { currency_code: 'USD', value: (shipping / 100).toFixed(2) },
-                  },
-                },
-                items: lines.map(({ product, qty }) => ({
-                  name: product.name.slice(0, 127),
-                  sku: product.id,
-                  quantity: String(qty),
-                  unit_amount: { currency_code: 'USD', value: (product.price / 100).toFixed(2) },
-                  category: 'PHYSICAL_GOODS',
-                })),
-              }],
-            })
-          },
-          onApprove: async (_data, actions) => {
-            const order = await actions.order.capture()
-            const { total } = priceCart(cartRef.current)
-            const conf = await postJson('/api/confirm', { provider: 'paypal', orderId: order?.id, email: emailRef.current.trim(), items: cartRef.current, shipping: order?.purchase_units?.[0]?.shipping })
-            saveReceipt({ provider: 'PayPal', ref: conf.data?.ref, id: order?.id, email: emailRef.current.trim(), total, items: cartRef.current })
-            clearCart()
-            navigate(`/checkout/success?provider=paypal`)
-          },
-          onError: () => setState('error'),
-        })
-        if (buttons.isEligible()) buttons.render(ref.current).then(() => !cancelled && setState('ready'))
-        else setState('error')
-      })
-      .catch(() => !cancelled && setState('error'))
-    return () => {
-      cancelled = true
-      try { buttons?.close() } catch { /* ignore */ }
-    }
-  }, [clearCart, navigate])
-
-  return (
-    <div>
-      {state === 'loading' && <div className="h-[110px] animate-pulse bg-brand-100" aria-label="Loading PayPal" />}
-      {state === 'error' && <p role="alert" className="text-[15px] text-error">PayPal couldn’t load. Please disable content blockers or try again in a moment.</p>}
-      <div ref={ref} className={state === 'ready' ? '' : 'hidden'} />
-      {PAYPAL_CLIENT_ID === 'test' && state === 'ready' && (
-        <p className="mt-3 text-[13px] text-text-muted">PayPal sandbox mode — use a PayPal sandbox test account. No real money is charged.</p>
-      )}
-    </div>
   )
 }

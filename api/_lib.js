@@ -126,10 +126,3 @@ export function orderRef() {
   return 'AST-' + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('')
 }
 
-export const bkashConfigured = () =>
-  ['BKASH_APP_KEY', 'BKASH_APP_SECRET', 'BKASH_USERNAME', 'BKASH_PASSWORD'].every((k) => process.env[k])
-
-export const usdToBdt = (cents) => {
-  const rate = Number(process.env.BKASH_USD_RATE) || 122
-  return ((cents / 100) * rate).toFixed(2)
-}

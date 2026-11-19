@@ -25,7 +25,7 @@ const Track = lazy(() => import('./pages/Track.jsx'))
 function ScrollProgress() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 40 })
-  return <motion.div aria-hidden="true" className="fixed inset-x-0 top-0 z-[80] h-[3px] origin-left bg-brand-900" style={{ scaleX }} />
+  return <motion.div aria-hidden="true" className="print:hidden fixed inset-x-0 top-0 z-[80] h-[3px] origin-left bg-brand-900" style={{ scaleX }} />
 }
 
 function PageFallback() {

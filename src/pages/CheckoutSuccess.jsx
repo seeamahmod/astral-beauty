@@ -1,78 +1,137 @@
-import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { useShop } from '../context/ShopContext.jsx'
 import { formatPrice } from '../data/catalog.js'
-import { postJson, useDocumentTitle } from '../lib/utils.js'
+import { useDocumentTitle } from '../lib/utils.js'
 import { EASE } from '../components/motion.jsx'
+import { RECEIPT_KEY } from './Checkout.jsx'
 
+const COUNTRY = { BD: 'Bangladesh', US: 'United States', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia', IN: 'India', AE: 'United Arab Emirates', SA: 'Saudi Arabia', SG: 'Singapore', MY: 'Malaysia', DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', SE: 'Sweden', IE: 'Ireland', JP: 'Japan', NZ: 'New Zealand' }
+
+// The receipt stays for this browser tab, so a refresh still shows it.
 function readReceipt() {
   try {
-    const r = JSON.parse(sessionStorage.getItem('astra:receipt') || 'null')
-    return r && typeof r === 'object' ? r : null
+    const r = JSON.parse(sessionStorage.getItem(RECEIPT_KEY) || 'null')
+    return r && typeof r === 'object' && typeof r.ref === 'string' && Array.isArray(r.items) ? r : null
   } catch {
     return null
   }
 }
 
+const fmtDate = (iso) => new Date(iso).toLocaleString('en-US', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+
 export default function CheckoutSuccess() {
   useDocumentTitle('Thank You')
-  const [params] = useSearchParams()
-  const { clearCart } = useShop()
-  const [receipt] = useState(readReceipt)
-  const provider = params.get('provider')
+  const [r] = useState(readReceipt)
 
-  useEffect(() => {
-    // Stripe redirects back here after a successful payment; empty the bag once.
-    if (['stripe', 'paypal', 'bkash', 'bank', 'cod'].includes(provider)) clearCart()
-    try { sessionStorage.removeItem('astra:receipt') } catch { /* ignore */ }
-    // Stripe: verify the session on the server, which marks the order paid and sends the email.
-    const sessionId = params.get('session_id')
-    if (provider === 'stripe' && sessionId) postJson('/api/confirm', { provider: 'stripe', sessionId })
-  }, [provider, clearCart, params])
+  if (!r) {
+    return (
+      <section className="flex min-h-[70vh] items-center bg-brand-100 py-20">
+        <div className="container-site flex flex-col items-center gap-6 text-center">
+          <h1 className="t-display-md">Thank You</h1>
+          <p className="max-w-lg t-paragraph-sm text-text-muted">Your receipt is no longer available in this tab. You can still follow your order with your order number and email.</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link to="/track" className="btn-dark">Track an order</Link>
+            <Link to="/shop" className="btn-outline">Continue shopping</Link>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
-  const orderNo = (receipt?.ref || params.get('ref') || '').toUpperCase()
-  const trackHref = `/track?ref=${encodeURIComponent(orderNo)}${receipt?.email ? `&email=${encodeURIComponent(receipt.email)}` : ''}`
-  const method = receipt?.method || provider
-  const message =
-    method === 'cod'
-      ? 'Your order is confirmed. Please have the exact amount ready — you’ll pay the courier in cash on delivery.'
-      : method === 'bank'
-        ? receipt?.bank
-          ? 'Your order is reserved. Please transfer the total to the account below using your order reference — we’ll ship as soon as it arrives.'
-          : 'Your order is reserved. We’ve emailed our bank details — please use your order reference when you transfer.'
-        : receipt?.method === 'bkash'
-          ? 'Thanks! We’re verifying your bKash transaction and will confirm by email shortly.'
-          : `Your payment${receipt?.provider ? ` via ${receipt.provider}` : ''} was successful.`
+  const cod = r.method === 'cod'
+  const ship = r.ship_to || {}
+  const trackHref = `/track?ref=${encodeURIComponent(r.ref)}&email=${encodeURIComponent(r.email || '')}`
 
   return (
-    <section className="flex min-h-[75vh] items-center bg-brand-100 py-20">
-      <div className="container-site flex flex-col items-center text-center">
-        <motion.svg width="96" height="96" viewBox="0 0 96 96" initial="hidden" animate="show" aria-hidden="true">
+    <section className="bg-brand-100 py-14 md:py-20">
+      <div className="container-site flex flex-col items-center">
+        <motion.svg width="80" height="80" viewBox="0 0 96 96" initial="hidden" animate="show" aria-hidden="true" className="print:hidden">
           <motion.circle cx="48" cy="48" r="44" fill="none" stroke="currentColor" strokeWidth="2" variants={{ hidden: { pathLength: 0 }, show: { pathLength: 1, transition: { duration: 1, ease: EASE } } }} />
           <motion.path d="M30 50 L43 62 L67 36" fill="none" stroke="currentColor" strokeWidth="3" variants={{ hidden: { pathLength: 0 }, show: { pathLength: 1, transition: { duration: 0.6, delay: 0.8, ease: EASE } } }} />
         </motion.svg>
-        <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.9, ease: EASE }} className="mt-8 t-display-md">
+        <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.9, ease: EASE }} className="mt-6 text-center t-display-md">
           Thank You For Your Order
         </motion.h1>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.9, ease: EASE }} className="mt-6 flex max-w-xl flex-col items-center gap-3">
-          <p className="t-paragraph-sm text-text-muted">
-            {message} {receipt?.email ? `A confirmation is on its way to ${receipt.email}.` : 'A confirmation email is on its way.'}
-          </p>
-          {orderNo && <p className="t-title-card tracking-wide">Order number <span className="tabular-nums">{orderNo}</span></p>}
-          {orderNo && <p className="text-[15px] text-text-muted">We’ve emailed your confirmation and receipt. Keep your order number to track your delivery.</p>}
-          {receipt?.total ? <p className="t-title-card">{formatPrice(receipt.total)}</p> : null}
-          {method === 'bank' && receipt?.bank && (
-            <dl className="mt-4 grid gap-x-8 gap-y-2 bg-white p-6 text-left text-[15px] sm:grid-cols-2">
-              {[['Bank', receipt.bank.bankName], ['Account name', receipt.bank.accountName], ['Account number', receipt.bank.accountNumber], ['Branch', receipt.bank.branch], ['SWIFT', receipt.bank.swift], ['Routing', receipt.bank.routing], ['Reference', orderNo]]
-                .filter(([, v]) => v).map(([k, v]) => (<div key={k}><dt className="text-text-muted">{k}</dt><dd className="font-medium break-all">{v}</dd></div>))}
-            </dl>
-          )}
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-10 flex flex-wrap justify-center gap-3">
-          {orderNo && <Link to={trackHref} className="btn-dark">Track your order</Link>}
-          <Link to="/shop" className={orderNo ? 'btn-outline' : 'btn-dark'}>Continue shopping</Link>
-        </motion.div>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="mt-4 max-w-xl text-center t-paragraph-sm text-text-muted">
+          {cod ? 'Your order is confirmed. Please have the exact amount ready to pay the courier in cash.' : 'Your payment was successful and your order is confirmed.'} Keep your order number to track your delivery.
+        </motion.p>
+
+        {/* Receipt */}
+        <motion.article
+          initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.9, ease: EASE }}
+          className="mt-10 w-full max-w-[760px] bg-white p-6 sm:p-10" aria-label="Order receipt"
+        >
+          <header className="flex flex-wrap items-start justify-between gap-6 border-b border-brand-100 pb-6">
+            <div>
+              <p className="t-caption text-text-muted">Order number</p>
+              <p className="mt-2 t-headline-sm tabular-nums">{r.ref}</p>
+            </div>
+            <div className="text-right text-[15px]">
+              <p className="text-text-muted">Placed</p>
+              <p className="mt-1 font-medium">{fmtDate(r.created_at)}</p>
+            </div>
+          </header>
+
+          <table className="mt-6 w-full text-[15px]">
+            <caption className="sr-only">Items in this order</caption>
+            <thead>
+              <tr className="text-left text-text-muted">
+                <th scope="col" className="pb-3 font-normal">Item</th>
+                <th scope="col" className="pb-3 text-center font-normal">Qty</th>
+                <th scope="col" className="hidden pb-3 text-right font-normal sm:table-cell">Price</th>
+                <th scope="col" className="pb-3 text-right font-normal">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.items.map((it) => (
+                <tr key={it.id} className="border-t border-brand-100 align-top">
+                  <td className="py-3 pr-3">
+                    <Link to={`/product/${it.id}`} className="font-medium">{it.name}</Link>
+                    {it.shade && <span className="block text-[14px] text-text-muted">{it.shade}</span>}
+                  </td>
+                  <td className="py-3 text-center tabular-nums">{it.qty}</td>
+                  <td className="hidden py-3 text-right tabular-nums sm:table-cell">{formatPrice(it.unit)}</td>
+                  <td className="py-3 text-right tabular-nums">{formatPrice(it.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <dl className="mt-4 ml-auto flex max-w-[300px] flex-col gap-2 border-t border-brand-100 pt-4 text-[15px]">
+            <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatPrice(r.subtotal)}</dd></div>
+            <div className="flex justify-between text-text-muted"><dt>Shipping</dt><dd className="tabular-nums">{r.shipping ? formatPrice(r.shipping) : 'Free'}</dd></div>
+            <div className="flex justify-between text-text-muted"><dt>Taxes</dt><dd>Included</dd></div>
+            <div className="mt-2 flex justify-between border-t border-brand-200 pt-3 text-[20px] font-medium"><dt>{cod ? 'Due on delivery' : 'Total paid'}</dt><dd className="tabular-nums">{formatPrice(r.total)}</dd></div>
+          </dl>
+
+          <div className="mt-8 grid gap-6 border-t border-brand-100 pt-6 text-[15px] sm:grid-cols-3">
+            <div>
+              <p className="text-text-muted">Payment</p>
+              <p className="mt-1 font-medium">{r.methodTitle || r.method}</p>
+              {r.last4 && <p className="text-text-muted tabular-nums">ending in {r.last4}</p>}
+              <p className="text-text-muted">{cod ? 'Pay on delivery' : 'Paid'}</p>
+            </div>
+            <div>
+              <p className="text-text-muted">Ship to</p>
+              <p className="mt-1 font-medium">{ship.name}</p>
+              <p className="text-text-muted">{ship.line1}</p>
+              <p className="text-text-muted">{[ship.city, ship.postal].filter(Boolean).join(' ')}</p>
+              <p className="text-text-muted">{COUNTRY[ship.country] || ship.country}</p>
+            </div>
+            <div>
+              <p className="text-text-muted">Contact</p>
+              <p className="mt-1 font-medium break-all">{r.email}</p>
+              <p className="text-text-muted">{ship.phone}</p>
+            </div>
+          </div>
+        </motion.article>
+
+        <div className="mt-10 flex flex-wrap justify-center gap-3 print:hidden">
+          <Link to={trackHref} className="btn-dark">Track your order</Link>
+          <button type="button" className="btn-outline" onClick={() => window.print()}>Print receipt</button>
+          <Link to="/shop" className="btn-soft">Continue shopping</Link>
+        </div>
       </div>
     </section>
   )

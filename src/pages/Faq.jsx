@@ -13,9 +13,9 @@ const FAQ = {
     ['Can I change or cancel my order?', 'We can change or cancel an order within one hour of purchase. Contact us right away with your order reference.'],
   ],
   Payments: [
-    ['Which payment methods do you accept?', 'We accept Visa, Mastercard, American Express, Apple Pay and Google Pay through Stripe, plus PayPal balance, Pay Later and cards through PayPal.'],
-    ['Is my payment information secure?', 'Yes. Payments are processed by Stripe and PayPal on their own PCI-DSS Level 1 certified pages. Card details never reach our servers, and every page is served over encrypted HTTPS.'],
-    ['Which currency will I be charged in?', 'All prices are in US dollars. Your bank or PayPal converts the amount to your local currency at their exchange rate.'],
+    ['Which payment methods do you accept?', 'We accept credit and debit cards, Google Pay, Apple Pay, PayPal, bKash, bank transfer and cash on delivery.'],
+    ['Is my payment information secure?', 'Yes. Every page is served over encrypted HTTPS, and we never store full card or account numbers, PINs or security codes. Only the last four digits are kept for your receipt.'],
+    ['Which currency will I be charged in?', 'All prices are in US dollars. Your bank or payment provider converts the amount to your local currency at their exchange rate.'],
   ],
   Products: [
     ['Are your products cruelty-free?', 'Always. We never test on animals and neither do our suppliers. 96% of our range is also fully vegan.'],

@@ -67,7 +67,7 @@ export default function Track() {
       <div className="container-site">
         <Breadcrumbs items={[['Track order']]} />
         <SplitWords as="h1" inView={false} text="Track Your Order" className="mt-6 t-display-md" />
-        <p className="mt-4 max-w-xl t-body-lg text-text-muted">Enter the order number from your confirmation email and the email address you used at checkout.</p>
+        <p className="mt-4 max-w-xl t-body-lg text-text-muted">Enter the order number from your receipt and the email address you used at checkout.</p>
 
         <form onSubmit={lookup} noValidate className="mt-10 grid gap-4 bg-white p-6 md:grid-cols-[1fr_1fr_auto] md:items-start md:p-8">
           <Field id="tr-ref" label="Order number" error={errors.ref}>
