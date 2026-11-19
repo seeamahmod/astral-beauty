@@ -17,6 +17,7 @@ An animated, secure and fully responsive beauty e-commerce site built from the *
   - **PayPal** — PayPal balance, Pay Later and cards via the official JS SDK (sandbox by default).
   - **bKash** — official Tokenized Checkout API (redirect + server-side execute) when merchant credentials are set, or a manual *Send Money + transaction ID* flow with just a merchant number.
   - **Bank transfer** and **Cash on delivery** — orders are validated and re-priced on the server, given an unguessable reference (e.g. `AST-7K3QF9XM`) and forwarded to your webhook.
+- **Orders, emails and tracking**: every order gets an unguessable number (e.g. `AST-7K3QF9XM`) and is stored in Supabase; customers receive a branded confirmation email with an itemised receipt (also attached), and can follow their order on `/track` with their order number + email. Change an order's `status` in the Supabase table editor and the timeline updates automatically.
 - **Inner pages with their own photography**: every inner-page image is unique and chosen to match the warm, editorial style of the home page.
 - **Nucleo icons** (core outline, social-media and credit-card sets) — the same icons were swapped into the Figma file.
 - **Touch-aware**: Tailwind v4 only applies `hover:` styles on devices that can hover, the “Add to bag” button is always visible on touch screens, and pointer-only effects (tilt, image zoom) never fire on phones.
@@ -65,6 +66,9 @@ Copy [`.env.example`](.env.example) — it documents every variable. Set them in
 | bKash (manual) | `BKASH_MERCHANT_NUMBER` |
 | Bank transfer | works out of the box; `BANK_*` to show account details |
 | Cash on delivery | on by default (`COD_ENABLED=false` to disable) |
+| Order storage & tracking | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `ORDERS_API_SECRET` |
+| Confirmation + receipt emails | `SMTP_USER`, `SMTP_PASS` (Gmail App Password) |
+| PayPal server verification | `PAYPAL_CLIENT_SECRET` |
 | Order notifications | `CONTACT_WEBHOOK_URL` |
 
 **Testing payments:** with a Stripe test key, pay with card `4242 4242 4242 4242`, any future date and any CVC. For PayPal sandbox, log in with a sandbox buyer account from the PayPal developer dashboard.
