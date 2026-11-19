@@ -10,7 +10,7 @@ import { Breadcrumbs } from '../components/PageHero.jsx'
 import { QtyStepper } from '../components/Overlays.jsx'
 import { EASE, Reveal, SplitWords } from '../components/motion.jsx'
 import NotFound from './NotFound.jsx'
-import { HeartGlyph24, HeartOutline24, PlusOutline24, StarGlyph24, StarOutline24, TruckOutline24, ShieldLockOutline24, LeafOutline24 } from '../components/icons'
+import { ArrowLeftOutline24, ArrowRightOutline24, HeartGlyph24, HeartOutline24, PlusOutline24, StarGlyph24, StarOutline24, TruckOutline24, ShieldLockOutline24, LeafOutline24 } from '../components/icons'
 
 export default function Product() {
   const { id } = useParams()
@@ -25,6 +25,8 @@ function ProductView({ product }) {
   const navigate = useNavigate()
   const [qty, setQty] = useState(1)
   const [zoom, setZoom] = useState({ on: false, x: 50, y: 50 })
+  const [active, setActive] = useState(0)
+  const go = (d) => setActive((a) => (a + d + product.gallery.length) % product.gallery.length)
   const wished = isWished(product.id)
   const cat = CATEGORIES.find((c) => c.id === product.category)
   const related = PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3)
@@ -48,26 +50,58 @@ function ProductView({ product }) {
         <div className="container-site">
           <Breadcrumbs items={[['Shop', '/shop'], [cat?.name, `/shop?category=${cat?.id}`], [product.name]]} />
           <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16">
-            <motion.div
-              className="relative aspect-[4/5] cursor-zoom-in overflow-hidden bg-surface-50 lg:sticky lg:top-28 lg:self-start"
-              onPointerMove={onMove}
-              onPointerLeave={() => setZoom((z) => ({ ...z, on: false }))}
-              initial={{ clipPath: 'inset(0 0 100% 0)' }}
-              animate={{ clipPath: 'inset(0 0 0% 0)' }}
-              transition={{ duration: 1.2, ease: EASE }}
-            >
-              <motion.img
-                src={product.image}
-                alt={product.name}
-                fetchPriority="high"
-                initial={{ scale: 1.25 }}
-                animate={{ scale: zoom.on ? 1.8 : 1 }}
-                transition={{ duration: zoom.on ? 0.4 : 1.2, ease: EASE }}
-                style={{ transformOrigin: `${zoom.x}% ${zoom.y}%` }}
-                className="h-full w-full object-cover"
-              />
-              {product.bestseller && <span className="absolute top-5 left-5 bg-white/90 px-3 py-1.5 t-caption">Bestseller</span>}
-            </motion.div>
+            <div className="flex flex-col gap-3 lg:sticky lg:top-28 lg:self-start">
+              <motion.div
+                className="relative aspect-[4/5] cursor-zoom-in overflow-hidden bg-surface-50"
+                onPointerMove={onMove}
+                onPointerLeave={() => setZoom((z) => ({ ...z, on: false }))}
+                onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
+                tabIndex={0}
+                aria-label={`${product.name} photo ${active + 1} of ${product.gallery.length}`}
+                initial={{ clipPath: 'inset(0 0 100% 0)' }}
+                animate={{ clipPath: 'inset(0 0 0% 0)' }}
+                transition={{ duration: 1.2, ease: EASE }}
+              >
+                <AnimatePresence initial={false} mode="popLayout">
+                  <motion.img
+                    key={active}
+                    src={product.gallery[active]}
+                    alt={`${product.name}, photo ${active + 1}`}
+                    fetchPriority={active === 0 ? 'high' : undefined}
+                    drag="x"
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.2}
+                    onDragEnd={(_e, info) => { if (info.offset.x < -60) go(1); else if (info.offset.x > 60) go(-1) }}
+                    initial={{ opacity: 0, scale: 1.08 }}
+                    animate={{ opacity: 1, scale: zoom.on ? 1.8 : 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: zoom.on ? 0.4 : 0.7, ease: EASE }}
+                    style={{ transformOrigin: `${zoom.x}% ${zoom.y}%` }}
+                    className="absolute inset-0 h-full w-full touch-pan-y object-cover"
+                  />
+                </AnimatePresence>
+                {product.bestseller && <span className="absolute top-5 left-5 z-10 bg-white/90 px-3 py-1.5 t-caption">Bestseller</span>}
+                <div className="absolute right-4 bottom-4 z-10 flex gap-2">
+                  <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="grid size-11 place-items-center rounded-pill bg-white/90 transition-colors hover:bg-white"><ArrowLeftOutline24 className="size-5" strokeWidth={1.5} /></button>
+                  <button type="button" onClick={() => go(1)} aria-label="Next photo" className="grid size-11 place-items-center rounded-pill bg-white/90 transition-colors hover:bg-white"><ArrowRightOutline24 className="size-5" strokeWidth={1.5} /></button>
+                </div>
+              </motion.div>
+              <div className="grid grid-cols-4 gap-3" role="tablist" aria-label="Product photos">
+                {product.gallery.map((src, i) => (
+                  <button
+                    key={src}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === active}
+                    aria-label={`Show photo ${i + 1}`}
+                    onClick={() => setActive(i)}
+                    className={`aspect-square overflow-hidden bg-surface-50 transition-all duration-300 ${i === active ? 'ring-2 ring-brand-900 ring-offset-2' : 'opacity-70 hover:opacity-100'}`}
+                  >
+                    <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="flex flex-col gap-6">
               <Reveal as="p" className="t-eyebrow text-text-muted">{cat?.name}</Reveal>

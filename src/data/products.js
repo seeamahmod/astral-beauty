@@ -21,7 +21,16 @@ const HOME_IMAGES = {
   'radiant-silk-cream': home6,
 }
 
-export const PRODUCTS = CATALOG.map((p) => ({ ...p, image: innerImage(p.id), homeImage: HOME_IMAGES[p.id] }))
+// Three extra, unique detail shots per product for the product-page gallery.
+const galleryFiles = import.meta.glob('../assets/gallery/*.webp', { eager: true, import: 'default' })
+const galleryFor = (id) => [1, 2, 3].map((n) => galleryFiles[`../assets/gallery/${id}-${n}.webp`]).filter(Boolean)
+
+export const PRODUCTS = CATALOG.map((p) => ({
+  ...p,
+  image: innerImage(p.id),
+  homeImage: HOME_IMAGES[p.id],
+  gallery: [innerImage(p.id), ...galleryFor(p.id)],
+}))
 export const BESTSELLERS = PRODUCTS.filter((p) => p.bestseller)
 export const getProduct = (id) => (CATALOG_BY_ID[id] ? PRODUCTS.find((p) => p.id === id) : undefined)
 export { CATEGORIES }
