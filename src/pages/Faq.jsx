@@ -9,7 +9,7 @@ import faqImg from '../assets/inner/faq.webp'
 const FAQ = {
   Orders: [
     ['How long does delivery take?', 'Orders ship within 24 hours on business days. Delivery takes 3–7 business days worldwide, and you’ll receive a tracking link by email.'],
-    ['Do you ship internationally?', 'Yes — we ship to more than 40 countries. Shipping is free on orders over $50 USD and a flat $5.95 otherwise. Import duties may apply in some countries.'],
+    ['Do you ship internationally?', 'Yes — we ship to more than 40 countries. Shipping is free on orders over $50 and a flat $5.95 otherwise. Import duties may apply in some countries.'],
     ['Can I change or cancel my order?', 'We can change or cancel an order within one hour of purchase. Contact us right away with your order reference.'],
   ],
   Payments: [

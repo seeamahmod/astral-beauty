@@ -105,4 +105,4 @@ export function priceCart(items) {
 }
 
 export const formatPrice = (cents) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100) + ' USD'
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)
