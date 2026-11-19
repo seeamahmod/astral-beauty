@@ -330,14 +330,14 @@ function Regimen() {
             </Reveal>
             <Reveal delay={0.1}><Link to="/about#values" className="btn-soft">Our Guiding Principles</Link></Reveal>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:max-w-[646px]">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:max-w-[646px]">
             <Reveal className="flex flex-col gap-2 bg-surface-50 p-5 sm:p-6">
               <p className="t-stat text-ink-900"><CountUp to={95} suffix="%" /></p>
-              <p className="t-label-lg-stat text-ink-muted">Customer Satisfaction Score</p>
+              <p className="t-label-lg-stat whitespace-nowrap text-ink-muted">Customer Satisfaction</p>
             </Reveal>
             <Reveal delay={0.1} className="flex flex-col gap-2 bg-surface-50 p-5 sm:p-6">
               <p className="t-stat text-ink-900"><CountUp to={2.5} decimals={1} suffix="m" /></p>
-              <p className="t-label-lg-stat text-ink-muted">Social Media Fans</p>
+              <p className="t-label-lg-stat whitespace-nowrap text-ink-muted">Social Media Fans</p>
             </Reveal>
           </div>
         </div>
