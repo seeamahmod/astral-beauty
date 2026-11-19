@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { postJson, EMAIL_RE } from '../lib/utils.js'
 import { Parallax, Reveal, EASE } from './motion.jsx'
@@ -32,27 +32,18 @@ const HELP = [
 ]
 
 export default function Footer() {
-  const { pathname } = useLocation()
-  const isHome = pathname === '/'
   return (
     <footer>
-      {isHome && <InstagramBand />}
+      <InstagramBand />
       <div className="flex flex-col lg:flex-row">
         <div className="flex flex-1 flex-col gap-16 bg-brand-900 px-4 py-14 sm:px-6 md:p-12 lg:gap-[116px] xl:p-[60px]">
-          <div className="flex flex-col gap-12 md:flex-row md:items-start md:justify-between">
-            <Reveal className="flex w-full max-w-[263px] flex-col gap-5">
-              {isHome ? (
-                <div className="h-[296px] w-full overflow-hidden">
-                  <Parallax speed={0.06} className="h-[115%] w-full">
-                    <img src={store} alt="The Astrá flagship store" loading="lazy" className="h-full w-full object-cover" />
-                  </Parallax>
-                </div>
-              ) : (
-                <div className="flex h-[180px] w-full flex-col justify-end bg-brand-700 p-6 text-white">
-                  <p className="text-[15px] text-on-dark-muted">Flagship store</p>
-                  <p className="mt-2 t-title-product leading-snug">214 Mercer Street<br />New York, NY 10012</p>
-                </div>
-              )}
+          <div className="flex flex-col gap-12 md:flex-row md:items-start md:gap-10">
+            <Reveal className="flex w-full max-w-[263px] shrink-0 flex-col gap-[21px]">
+              <div className="h-[296px] w-full overflow-hidden">
+                <Parallax speed={0.06} className="h-[115%] w-full">
+                  <img src={store} alt="The Astrá flagship store" loading="lazy" className="h-full w-full object-cover" />
+                </Parallax>
+              </div>
               <a
                 href="https://maps.google.com/?q=214+Mercer+Street+New+York"
                 target="_blank"
@@ -64,7 +55,7 @@ export default function Footer() {
               </a>
             </Reveal>
 
-            <div className="grid w-full grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:max-w-[460px]">
+            <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
               <FooterCol title="Pages" items={PAGES} />
               <FooterCol title="Help" items={HELP} />
               <div className="col-span-2 flex flex-col gap-6 sm:col-span-1">
