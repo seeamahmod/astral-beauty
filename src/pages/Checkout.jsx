@@ -9,6 +9,7 @@ import { Breadcrumbs } from '../components/PageHero.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
 import { OrderSummary } from './Cart.jsx'
 import Dropdown from '../components/Dropdown.jsx'
+import { isMethodAvailable } from '../data/payments.js'
 import {
   AmericanExpressColored32, AppleColored32, BankAccountColored32, DiscoverColored32, GooglePayColored32, LockOutline24,
   MastercardColored32, MoneyBillOutline24, PaypalColored32, VisaColored32, ShieldLockOutline24, CircleInfoOutline24,
@@ -16,10 +17,10 @@ import {
 
 export const RECEIPT_KEY = 'astra:receipt'
 
-function BkashMark({ className = '' }) {
+function WalletMark({ children, color }) {
   return (
-    <span className={`inline-flex h-7 items-center rounded-[4px] bg-[#e2136e] px-2 text-[13px] font-semibold tracking-tight text-white ${className}`} aria-hidden="true">
-      bKash
+    <span className="inline-flex h-7 items-center rounded-[4px] px-2 text-[13px] font-semibold tracking-tight text-white" style={{ backgroundColor: color }} aria-hidden="true">
+      {children}
     </span>
   )
 }
@@ -37,8 +38,10 @@ export const METHODS = [
     fields: [['number', 'Phone number linked to Apple Pay', 8, 15, '01711000000'], ['pin', 'Device passcode', 4, 6, '••••']] },
   { id: 'paypal', title: 'PayPal', sub: 'PayPal balance or linked card', icons: [PaypalColored32],
     fields: [['number', 'PayPal account number', 8, 15, '12345678'], ['pin', 'PayPal PIN', 4, 6, '••••']] },
-  { id: 'bkash', title: 'bKash', sub: 'Pay from your bKash wallet', badge: <BkashMark />,
+  { id: 'bkash', title: 'bKash', sub: 'Pay from your bKash wallet', badge: <WalletMark color="#e2136e">bKash</WalletMark>,
     fields: [['number', 'bKash wallet number', 11, 11, '01XXXXXXXXX'], ['pin', 'bKash PIN', 4, 5, '•••••'], ['otp', 'Verification code (OTP)', 6, 6, '123456']] },
+  { id: 'nagad', title: 'Nagad', sub: 'Pay from your Nagad wallet', badge: <WalletMark color="#ec1c24">Nagad</WalletMark>,
+    fields: [['number', 'Nagad wallet number', 11, 11, '01XXXXXXXXX'], ['pin', 'Nagad PIN', 4, 4, '••••'], ['otp', 'Verification code (OTP)', 6, 6, '123456']] },
   { id: 'bank', title: 'Bank transfer', sub: 'Pay from your bank account', icons: [BankAccountColored32],
     fields: [['number', 'Account number', 8, 18, '0123456789'], ['routing', 'Routing / sort code', 6, 11, '021000021']] },
   { id: 'cod', title: 'Cash on delivery', sub: 'Pay in cash when your order arrives', lineIcon: MoneyBillOutline24, fields: [] },
@@ -84,10 +87,14 @@ export default function Checkout() {
     )
   }
 
-  const current = METHODS.find((m) => m.id === method)
+  // Only the methods offered in the delivery country; fall back to card if the chosen one isn't.
+  const available = METHODS.filter((m) => isMethodAvailable(m.id, address.country))
+  const current = available.find((m) => m.id === method) || available[0]
+  const countryName = COUNTRIES.find(([c]) => c === address.country)?.[1]
+  const inCountry = /^(United|Netherlands)/.test(countryName || '') ? `the ${countryName}` : countryName
   const setAddr = (k) => (e) => setAddress((a) => ({ ...a, [k]: e.target.value }))
-  const setDigits = (k, max) => (e) => setPay((p) => ({ ...p, [`${method}.${k}`]: e.target.value.replace(/\D/g, '').slice(0, max) }))
-  const digits = (k) => pay[`${method}.${k}`] || ''
+  const setDigits = (k, max) => (e) => setPay((p) => ({ ...p, [`${current.id}.${k}`]: e.target.value.replace(/\D/g, '').slice(0, max) }))
+  const digits = (k) => pay[`${current.id}.${k}`] || ''
 
   function validate() {
     const e = {}
@@ -99,7 +106,7 @@ export default function Checkout() {
     for (const [k, label, min, max] of current.fields) {
       if (digits(k).length < min) e[`pay.${k}`] = min === max ? `${label} must be ${min} digits.` : `${label} must be at least ${min} digits.`
     }
-    if (method === 'card' && !e['pay.expiry']) {
+    if (current.id === 'card' && !e['pay.expiry']) {
       const mm = Number(digits('expiry').slice(0, 2))
       if (mm < 1 || mm > 12) e['pay.expiry'] = 'Enter a month from 01 to 12.'
     }
@@ -113,7 +120,7 @@ export default function Checkout() {
     setStatus({ state: 'loading', message: '' })
     const first = current.fields[0]?.[0]
     const res = await postJson('/api/order', {
-      method, email: email.trim(), items: cart, website,
+      method: current.id, email: email.trim(), items: cart, website,
       address: { ...address, name: address.name.trim(), phone: address.phone.trim(), line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() },
       // Only the last four digits ever leave the browser — never full numbers, PINs, CVCs or OTPs.
       ...(first ? { last4: digits(first).slice(-4) } : {}),
@@ -125,7 +132,7 @@ export default function Checkout() {
       return
     }
     if (res.data?.errors) { setErrors(res.data.errors); focusFirstError() }
-    setStatus({ state: 'error', message: res.status === 404 ? 'Ordering is only available on the live site.' : res.data?.error || 'Please check the highlighted fields.' })
+    setStatus({ state: 'error', message: res.status === 404 ? 'Ordering is only available on the live site.' : res.data?.errors?.payment || res.data?.error || 'Please check the highlighted fields.' })
   }
 
   const loading = status.state === 'loading'
@@ -183,14 +190,15 @@ export default function Checkout() {
             </fieldset>
 
             <fieldset>
-              <legend className="mb-4 t-title-card">3. Payment</legend>
+              <legend className="mb-2 t-title-card">3. Payment</legend>
+              <p className="mb-4 text-[14px] text-text-muted" aria-live="polite">Showing payment options available in {inCountry}. Change your country above to see others.</p>
               <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method">
-                {METHODS.map((m) => (
-                  <MethodTile key={m.id} m={m} active={method === m.id} onClick={() => { setMethod(m.id); setStatus({ state: 'idle', message: '' }); setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith('pay.')))) }} />
+                {available.map((m) => (
+                  <MethodTile key={m.id} m={m} active={current.id === m.id} onClick={() => { setMethod(m.id); setStatus({ state: 'idle', message: '' }); setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith('pay.')))) }} />
                 ))}
               </div>
 
-              <motion.div key={method} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }} className="mt-6 flex flex-col gap-5 bg-surface-50 p-5 sm:p-6">
+              <motion.div key={current.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }} className="mt-6 flex flex-col gap-5 bg-surface-50 p-5 sm:p-6">
                 {current.fields.length > 0 ? (
                   <>
                     <Notice>Demo payment: type any numbers. Nothing is charged, and only the last 4 digits are kept for your receipt.</Notice>
@@ -199,7 +207,7 @@ export default function Checkout() {
                         const v = digits(k)
                         return (
                           <Input
-                            key={`${method}-${k}`}
+                            key={`${current.id}-${k}`}
                             id={`pay-${k}`}
                             label={label}
                             error={errors[`pay.${k}`]}
@@ -230,7 +238,7 @@ export default function Checkout() {
 
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={website} onChange={(e) => setWebsite(e.target.value)} />
               <button type="submit" className="btn-dark mt-6 w-full" disabled={loading}>
-                {loading ? 'Placing your order…' : method === 'cod' ? `Place order · Pay ${formatPrice(totals.total)} on delivery` : `Pay ${formatPrice(totals.total)} with ${current.title.replace('Credit / debit card', 'card')}`}
+                {loading ? 'Placing your order…' : current.id === 'cod' ? `Place order · Pay ${formatPrice(totals.total)} on delivery` : `Pay ${formatPrice(totals.total)} with ${current.title.replace('Credit / debit card', 'card')}`}
               </button>
               <p className="mt-4 flex items-center gap-2 text-[14px] text-text-muted">
                 <ShieldLockOutline24 className="size-5 shrink-0" strokeWidth={1.5} /> <span>Prices are verified on our server. By placing your order you agree to our <Link to="/terms" className="underline">Terms</Link>.</span>

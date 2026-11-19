@@ -5,8 +5,9 @@
 import { guard, send, clean, forward, orderRef } from './_lib.js'
 import { saveOrder, lineItems, readCustomer } from './_orders.js'
 import { priceCart } from '../src/data/catalog.js'
+import { PAYMENT_IDS, isMethodAvailable } from '../src/data/payments.js'
 
-const METHODS = new Set(['card', 'googlepay', 'applepay', 'paypal', 'bkash', 'bank', 'cod'])
+const METHODS = new Set(PAYMENT_IDS)
 
 export default async function handler(req, res) {
   const body = await guard(req, res, { limit: 6, name: 'order' })
@@ -23,6 +24,7 @@ export default async function handler(req, res) {
   const { customer, errors } = readCustomer(body)
   const last4 = clean(body.last4, 4)
   if (method !== 'cod' && !/^\d{4}$/.test(last4)) errors.payment = 'Please enter your payment details.'
+  if (!errors.country && !isMethodAvailable(method, customer.country)) errors.payment = 'This payment method isn’t available for your delivery country.'
   if (Object.keys(errors).length) return send(res, 422, { ok: false, errors })
 
   const order = {

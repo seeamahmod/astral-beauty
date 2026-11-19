@@ -16,7 +16,7 @@ const STEPS = [
   ['delivered', 'Delivered'],
 ]
 const PAYMENT = { paid: 'Paid', pending: 'Awaiting payment', awaiting_verification: 'Verifying payment', pay_on_delivery: 'Pay on delivery', failed: 'Payment failed', refunded: 'Refunded' }
-const METHOD = { card: 'Credit / debit card', googlepay: 'Google Pay', applepay: 'Apple Pay', paypal: 'PayPal', bkash: 'bKash', bank: 'Bank transfer', cod: 'Cash on delivery' }
+const METHOD = { card: 'Credit / debit card', googlepay: 'Google Pay', applepay: 'Apple Pay', paypal: 'PayPal', bkash: 'bKash', nagad: 'Nagad', bank: 'Bank transfer', cod: 'Cash on delivery' }
 
 const fmt = (iso) => new Date(iso).toLocaleString('en-US', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 
