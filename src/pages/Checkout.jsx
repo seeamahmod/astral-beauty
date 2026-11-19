@@ -88,6 +88,24 @@ export default function Checkout() {
     return () => { alive = false }
   }, [])
 
+  // A method is unavailable only once we know the store config says so.
+  const isAvailable = (m) => !config || (m.via === 'stripe' ? !!config.stripe : m.via === 'bkash' ? !!config.bkash : m.id === 'cod' ? config.cod !== false : true)
+  useEffect(() => {
+    if (!config) return
+    const cur = METHODS.find((m) => m.id === method)
+    if (cur && !isAvailable(cur)) {
+      const first = METHODS.find(isAvailable)
+      if (first) setMethod(first.id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config])
+
+  // After a failed check, bring the first field that needs attention into view.
+  const focusFirstError = () => requestAnimationFrame(() => {
+    const el = document.querySelector('[aria-invalid="true"]')
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }) }
+  })
+
   if (cart.length === 0) {
     return (
       <section className="min-h-[70vh] bg-white py-16 md:py-24">
@@ -131,7 +149,7 @@ export default function Checkout() {
   const unavailable = (msg) => setStatus({ state: 'error', message: msg })
 
   async function payWithStripe() {
-    if (!checkEmail()) return
+    if (!checkEmail()) return focusFirstError()
     setStatus({ state: 'loading', message: '' })
     const res = await postJson('/api/checkout', { email: email.trim(), items: cart, method })
     if (res.ok && typeof res.data.url === 'string' && res.data.url.startsWith('https://checkout.stripe.com/')) {
@@ -148,7 +166,7 @@ export default function Checkout() {
   async function payWithBkashOnline() {
     const okEmail = checkEmail()
     const okAddr = validateAddress()
-    if (!okEmail || !okAddr) return
+    if (!okEmail || !okAddr) return focusFirstError()
     setStatus({ state: 'loading', message: '' })
     const res = await postJson('/api/bkash', { email: email.trim(), items: cart, address: { ...address, name: address.name.trim(), phone: address.phone.trim(), line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() } })
     if (res.ok && typeof res.data.url === 'string' && /^https:\/\/([a-z0-9-]+\.)*(bka\.sh|bkash\.com)\//i.test(res.data.url)) {
@@ -156,14 +174,14 @@ export default function Checkout() {
       window.location.assign(res.data.url)
       return
     }
-    if (res.data?.errors) setErrors(res.data.errors)
+    if (res.data?.errors) { setErrors(res.data.errors); focusFirstError() }
     unavailable(res.data?.error || 'Please check the highlighted fields.')
   }
 
   async function placeOrder() {
     const okEmail = checkEmail()
     const okAddr = validateAddress()
-    if (!okEmail || !okAddr) return
+    if (!okEmail || !okAddr) return focusFirstError()
     setStatus({ state: 'loading', message: '' })
     const res = await postJson('/api/order', {
       method, email: email.trim(), items: cart, website,
@@ -176,7 +194,7 @@ export default function Checkout() {
       navigate(`/checkout/success?provider=${method}`)
       return
     }
-    if (res.data?.errors) setErrors(res.data.errors)
+    if (res.data?.errors) { setErrors(res.data.errors); focusFirstError() }
     unavailable(res.status === 404 ? 'Ordering is only available on the live site.' : res.data?.error || 'Please check the highlighted fields.')
   }
 
@@ -205,6 +223,7 @@ export default function Checkout() {
     <section className="bg-white pt-10 pb-16 md:pt-14 md:pb-24">
       <div className="container-site">
         <Breadcrumbs items={[['Your bag', '/cart'], ['Checkout']]} />
+        <CheckoutSteps current={2} />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <SplitWords as="h1" inView={false} text="Secure Checkout" className="t-display-md" />
           <p className="flex items-center gap-2 text-[15px] text-text-muted"><LockOutline24 className="size-5" strokeWidth={1.5} /> 256-bit TLS encryption</p>
@@ -227,7 +246,7 @@ export default function Checkout() {
               <legend className="mb-4 t-title-card">2. Payment Method</legend>
               <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method">
                 {METHODS.map((m) => (
-                  <MethodTile key={m.id} m={m} active={method === m.id} onClick={() => { setMethod(m.id); setStatus({ state: 'idle', message: '' }); setErrors({}) }} />
+                  <MethodTile key={m.id} m={m} active={method === m.id} disabled={!isAvailable(m)} onClick={() => { setMethod(m.id); setStatus({ state: 'idle', message: '' }); setErrors({}) }} />
                 ))}
               </div>
 
@@ -334,6 +353,27 @@ export default function Checkout() {
   )
 }
 
+/** Bag → Checkout → Confirmation, so shoppers always know where they are. */
+export function CheckoutSteps({ current }) {
+  const steps = [['Bag', '/cart'], ['Checkout', '/checkout'], ['Confirmation']]
+  return (
+    <ol className="mt-6 flex items-center gap-2 text-[14px] sm:gap-3" aria-label="Checkout progress">
+      {steps.map(([label, to], i) => {
+        const n = i + 1
+        const done = n < current
+        const here = n === current
+        const dot = <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[12px] ${here || done ? 'bg-brand-900 text-white' : 'border border-brand-300 text-text-muted'}`}>{done ? '✓' : n}</span>
+        return (
+          <li key={label} className="flex items-center gap-2 sm:gap-3" aria-current={here ? 'step' : undefined}>
+            {done && to ? <Link to={to} className="flex items-center gap-2 font-medium">{dot}{label}</Link> : <span className={`flex items-center gap-2 ${here ? 'font-medium text-brand-900' : 'text-text-muted'}`}>{dot}{label}</span>}
+            {n < steps.length && <span className="h-px w-6 bg-brand-200 sm:w-12" aria-hidden="true" />}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 function Notice({ children }) {
   return <p className="flex gap-2 bg-white p-3 text-[14px] text-text-muted"><CircleInfoOutline24 className="size-5 shrink-0" strokeWidth={1.5} />{children}</p>
 }
@@ -348,18 +388,20 @@ function Input({ id, label, error, wide, ...props }) {
   )
 }
 
-function MethodTile({ m, active, onClick }) {
+function MethodTile({ m, active, disabled, onClick }) {
   const LineIcon = m.lineIcon
   return (
     <button
       type="button"
       role="radio"
       aria-checked={active}
+      aria-disabled={disabled || undefined}
+      disabled={disabled}
       onClick={onClick}
-      className={`flex flex-col items-start gap-2 border p-4 text-left transition-colors sm:p-5 ${active ? 'border-brand-900 bg-brand-100/40' : 'border-brand-200 hover:border-brand-300'}`}
+      className={`flex flex-col items-start gap-2 border p-4 text-left transition-colors sm:p-5 disabled:cursor-not-allowed disabled:opacity-50 ${active ? 'border-brand-900 bg-brand-100/40' : 'border-brand-200 hover:border-brand-300'}`}
     >
       <span className="flex w-full items-center justify-between gap-3">
-        <span className="t-title-product">{m.title}</span>
+        <span className="t-title-product">{m.title}{disabled && <span className="ml-2 align-middle text-[12px] font-normal text-text-muted">Not available yet</span>}</span>
         <span className={`grid size-5 shrink-0 place-items-center rounded-full border ${active ? 'border-brand-900' : 'border-brand-300'}`}>
           {active && <motion.span layoutId="pay-dot" className="size-2.5 rounded-full bg-brand-900" />}
         </span>

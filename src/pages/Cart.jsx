@@ -8,6 +8,7 @@ import { Breadcrumbs } from '../components/PageHero.jsx'
 import { FreeShippingMeter, QtyStepper } from '../components/Overlays.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
 import { TrashOutline24 } from '../components/icons'
+import { CheckoutSteps } from './Checkout.jsx'
 
 export default function Cart() {
   useDocumentTitle('Your bag')
@@ -16,6 +17,7 @@ export default function Cart() {
     <section className="min-h-[70vh] bg-white pt-10 pb-16 md:pt-14 md:pb-24">
       <div className="container-site">
         <Breadcrumbs items={[['Your bag']]} />
+        {cart.length > 0 && <CheckoutSteps current={1} />}
         <SplitWords as="h1" inView={false} text="Your bag" className="mt-6 t-display-md" />
         {cart.length === 0 ? (
           <div className="mt-12 flex flex-col items-start gap-6 bg-surface-50 p-8 md:p-14">
@@ -77,7 +79,7 @@ export function OrderSummary({ totals, children, compactItems }) {
       <dl className="flex flex-col gap-2 text-[16px]">
         <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(totals.subtotal)}</dd></div>
         <div className="flex justify-between text-text-muted"><dt>Shipping</dt><dd>{totals.shipping ? formatPrice(totals.shipping) : 'Free'}</dd></div>
-        <div className="flex justify-between text-text-muted"><dt>Taxes</dt><dd>Calculated at payment</dd></div>
+        <div className="flex justify-between text-text-muted"><dt>Taxes</dt><dd>Included</dd></div>
         <div className="mt-3 flex justify-between border-t border-brand-200 pt-4 text-[20px] font-medium"><dt>Total</dt><dd>{formatPrice(totals.total)}</dd></div>
       </dl>
       <div className="mt-6">{children}</div>
