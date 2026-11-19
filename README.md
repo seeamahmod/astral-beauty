@@ -2,7 +2,7 @@
 
 An animated, secure and fully responsive beauty e-commerce site built from the **Astrál Beauty Product Landing Page** Figma design with React, Vite and Tailwind CSS. It includes the designed home page, a complete shop with product pages, bag and checkout (Stripe + PayPal), plus company, journal, contact, FAQ and policy pages.
 
-**Live site:** [astra-beauty-three.vercel.app](https://astra-beauty-three.vercel.app)
+**Live site:** [astral-beauty.vercel.app](https://astral-beauty.vercel.app)
 
 ![React](https://img.shields.io/badge/React-19-149eca) ![Vite](https://img.shields.io/badge/Vite-8-646cff) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8) ![Stripe](https://img.shields.io/badge/Payments-Stripe%20%2B%20PayPal-635bff) ![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
