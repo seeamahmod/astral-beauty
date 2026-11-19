@@ -53,10 +53,10 @@ const PHONE_RE = /^[+()\-.\s\d]{7,20}$/
 const emptyAddress = { name: '', phone: '', line1: '', city: '', postal: '', country: 'BD' }
 
 // After a failed check, bring the first field that needs attention into view.
-const focusFirstError = () => requestAnimationFrame(() => {
+const focusFirstError = () => setTimeout(() => {
   const el = document.querySelector('[aria-invalid="true"]')
   if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }) }
-})
+}, 0)
 
 export default function Checkout() {
   useDocumentTitle('Secure Checkout')
