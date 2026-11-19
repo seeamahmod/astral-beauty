@@ -70,7 +70,7 @@ export function ParallaxImage({ src, alt = '', className = '', imgClassName = ''
       className={`relative overflow-hidden ${className}`}
       initial={reveal ? { clipPath: 'inset(100% 0 0 0)' } : false}
       whileInView={reveal ? { clipPath: 'inset(0% 0 0 0)' } : undefined}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0, margin: '0px 0px -40px 0px' }}
       transition={{ duration: 1.2, ease: EASE }}
     >
       <motion.img
