@@ -1,7 +1,24 @@
-import { useRef } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 
 export const EASE = [0.16, 1, 0.3, 1]
+
+// Parallax runs only on desktop browsers: a large screen with a mouse/trackpad.
+// Phones and tablets get the static design.
+const DESKTOP_QUERY = '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
+const subscribe = (cb) => {
+  const mq = window.matchMedia(DESKTOP_QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+const getDesktop = () => window.matchMedia(DESKTOP_QUERY).matches
+
+/** True when scroll/pointer parallax should run (desktop + motion allowed). */
+export function useParallaxOn() {
+  const desktop = useSyncExternalStore(subscribe, getDesktop, () => false)
+  const reduce = useReducedMotion()
+  return desktop && !reduce
+}
 
 /** Fades + lifts children into view once. */
 export function Reveal({ children, delay = 0, y = 40, className, as = 'div', amount = 0.2, ...rest }) {
@@ -47,12 +64,12 @@ export function SplitWords({ text, className, as = 'h2', delay = 0, stagger = 0.
 /** Moves children on the Y axis as the element scrolls through the viewport. */
 export function Parallax({ children, speed = 0.15, className, style }) {
   const ref = useRef(null)
-  const reduce = useReducedMotion()
+  const on = useParallaxOn()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const range = speed * 300
   const y = useSpring(useTransform(scrollYProgress, [0, 1], [range, -range]), { stiffness: 120, damping: 30, mass: 0.4 })
   return (
-    <motion.div ref={ref} className={className} style={{ ...style, y: reduce ? 0 : y }}>
+    <motion.div ref={ref} className={className} style={{ ...style, y: on ? y : 0 }}>
       {children}
     </motion.div>
   )
@@ -61,7 +78,7 @@ export function Parallax({ children, speed = 0.15, className, style }) {
 /** An image that drifts inside its clipped frame while scrolling, with a curtain reveal. */
 export function ParallaxImage({ src, alt = '', className = '', imgClassName = '', strength = 12, reveal = true, eager = false }) {
   const ref = useRef(null)
-  const reduce = useReducedMotion()
+  const on = useParallaxOn()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], [`-${strength}%`, `${strength}%`])
   return (
@@ -79,7 +96,7 @@ export function ParallaxImage({ src, alt = '', className = '', imgClassName = ''
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         draggable="false"
-        style={{ y: reduce ? 0 : y, scale: 1 + (strength * 2.2) / 100 }}
+        style={on ? { y, scale: 1 + (strength * 2.2) / 100 } : undefined}
         className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}
       />
     </motion.div>

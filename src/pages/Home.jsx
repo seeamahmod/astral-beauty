@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
 import { BESTSELLERS } from '../data/products.js'
 import { useDocumentTitle } from '../lib/utils.js'
 import ProductCard from '../components/ProductCard.jsx'
-import { CountUp, EASE, Parallax, ParallaxImage, Reveal, SplitWords } from '../components/motion.jsx'
+import { CountUp, EASE, Parallax, ParallaxImage, Reveal, SplitWords, useParallaxOn } from '../components/motion.jsx'
 import { ArrowUpRightOutline24, HandHoldingCoinOutline24, PlusOutline24, ShieldLockOutline24, TruckOutline24 } from '../components/icons'
 
 import heroMain from '../assets/home/hero-main.webp'
@@ -58,13 +58,14 @@ function Hero() {
   const wrapRef = useRef(null)
   const sectionRef = useRef(null)
   const ghostRef = useRef(null)
-  const reduce = useReducedMotion()
+  const on = useParallaxOn()
   const [geo, setGeo] = useState(null)
   const { scrollY } = useScroll()
 
   // Measure where the image starts (ghost box) and where the viewport sits while the hero is pinned.
   useEffect(() => {
-    if (reduce) return
+    // Phones/tablets keep the static design layout; the pinned grow effect is desktop-only.
+    if (!on) { setGeo(null); return }
     const measure = () => {
       const sec = sectionRef.current
       const ghost = ghostRef.current
@@ -93,9 +94,9 @@ function Hero() {
     const t = setTimeout(measure, 600) // after fonts and intro settle
     window.addEventListener('resize', measure)
     return () => { clearTimeout(t); window.removeEventListener('resize', measure) }
-  }, [reduce])
+  }, [on])
 
-  const g = geo
+  const g = on ? geo : null
   // 0 -> 1 while the hero is pinned
   const p = useTransform(scrollY, (y) => (g ? Math.min(1, Math.max(0, (y - g.wrapTop - g.pre) / g.pin)) : 0))
   // 0 -> 1 across the whole hero (pre-scroll + pin), for the lighter parallax layers
@@ -122,7 +123,7 @@ function Hero() {
   const tiltX = useTransform(sx, (v) => v * -30)
   const tiltY = useTransform(sy, (v) => v * -24)
   const onPointerMove = (e) => {
-    if (e.pointerType !== 'mouse' || reduce) return
+    if (e.pointerType !== 'mouse' || !on) return
     const r = e.currentTarget.getBoundingClientRect()
     mx.set((e.clientX - r.left) / r.width - 0.5)
     my.set((e.clientY - r.top) / r.height - 0.5)
@@ -184,7 +185,7 @@ function Hero() {
           {/* Image stack */}
           <div className="relative mt-10 h-[400px] w-full max-w-[420px] sm:h-[470px] lg:static lg:mt-0 lg:h-auto lg:max-w-none">
             <motion.div style={{ x: tiltX, y: tiltY, opacity: fade }} className="absolute top-0 left-0 z-30 h-[130px] w-[106px] sm:h-[150px] sm:w-[124px] lg:top-[132px] lg:left-[110px] lg:h-[180px] lg:w-[148px]">
-              <motion.div style={{ y: reduce ? 0 : smallY, rotate: smallRotate }} className="h-full w-full">
+              <motion.div style={on ? { y: smallY, rotate: smallRotate } : { rotate: 10 }} className="h-full w-full">
                 <motion.img
                   src={heroSmall}
                   alt="Smiling woman holding a jar of Astrá cream"
@@ -220,7 +221,7 @@ function Hero() {
         {/* Giant wordmark */}
         <motion.div
           aria-hidden="true"
-          style={{ y: reduce ? 0 : wordY, opacity: fade }}
+          style={on ? { y: wordY, opacity: fade } : undefined}
           className="pointer-events-none relative z-0 -mb-[9vw] flex justify-center overflow-hidden leading-none lg:absolute lg:inset-x-0 lg:top-[543px] lg:mt-0"
         >
           <p className="flex text-[min(47.5vw,684px)] leading-[0.82] font-medium tracking-[-0.025em] text-brand-900 lg:leading-none">
@@ -330,6 +331,23 @@ function useViewportWidth() {
 }
 
 function PinnedGallery() {
+  return useParallaxOn() ? <PinnedGalleryDesktop /> : <GalleryRow />
+}
+
+/** Phones and tablets: the design's image strip as a simple swipeable row. */
+function GalleryRow() {
+  return (
+    <div className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-16 md:mt-16 md:gap-6 md:px-8 md:pb-24">
+      {GALLERY.map(([src, alt], i) => (
+        <Reveal key={i} delay={Math.min(i, 3) * 0.08} className="aspect-[370/386] w-[68vw] max-w-[320px] shrink-0 snap-center overflow-hidden bg-surface-50 md:w-[280px]">
+          <img src={src} alt={alt} loading="lazy" decoding="async" draggable="false" className="h-full w-full object-cover" />
+        </Reveal>
+      ))}
+    </div>
+  )
+}
+
+function PinnedGalleryDesktop() {
   const ref = useRef(null)
   const vw = useViewportWidth()
   const n = GALLERY.length
@@ -426,15 +444,16 @@ function ExploreByProduct() {
 
 function Elevate() {
   const ref = useRef(null)
+  const on = useParallaxOn()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], ['-18%', '18%'])
   const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.3, 1.15, 1.3])
   const textY = useTransform(scrollYProgress, [0, 1], [80, -80])
   return (
     <section ref={ref} className="relative flex h-[620px] items-center justify-center overflow-hidden md:h-[700px] lg:h-[calc(393px+25vw)] lg:max-h-[1000px]">
-      <motion.img src={elevate} alt="" aria-hidden="true" loading="lazy" style={{ y, scale }} className="absolute inset-0 h-full w-full object-cover" />
+      <motion.img src={elevate} alt="" aria-hidden="true" loading="lazy" style={on ? { y, scale } : undefined} className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-scrim" />
-      <motion.div style={{ y: textY }} className="relative z-10 flex flex-col items-center gap-8 px-4 text-center text-white">
+      <motion.div style={on ? { y: textY } : undefined} className="relative z-10 flex flex-col items-center gap-8 px-4 text-center text-white">
         <div className="flex flex-col items-center gap-6">
           <SplitWords text="Your Beauty, Elevated" className="t-display-xl" />
           <Reveal as="p" delay={0.2} className="max-w-[569px] t-paragraph-lg">

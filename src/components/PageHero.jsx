@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { EASE, ParallaxImage, Reveal, SplitWords } from './motion.jsx'
+import { EASE, ParallaxImage, Reveal, SplitWords, useParallaxOn } from './motion.jsx'
 
 export function Breadcrumbs({ items, light = false }) {
   return (
@@ -22,6 +22,7 @@ export function Breadcrumbs({ items, light = false }) {
 /** Full-bleed parallax banner with a centred title (Elevate-section style). */
 export function BannerHero({ image, alt = '', eyebrow, title, text, crumbs = [], children }) {
   const ref = useRef(null)
+  const on = useParallaxOn()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '30%'])
   const scale = useTransform(scrollYProgress, [0, 1], [1.1, 1.25])
@@ -33,14 +34,14 @@ export function BannerHero({ image, alt = '', eyebrow, title, text, crumbs = [],
         src={image}
         alt={alt}
         fetchPriority="high"
-        style={{ y, scale }}
+        style={on ? { y, scale } : undefined}
         initial={{ clipPath: 'inset(12% 8% 12% 8%)' }}
         animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
         transition={{ duration: 1.4, ease: EASE }}
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-brand-900/70 via-brand-900/20 to-transparent" />
-      <motion.div style={{ y: textY, opacity }} className="container-site relative z-10 pb-12 text-white md:pb-16">
+      <motion.div style={on ? { y: textY, opacity } : undefined} className="container-site relative z-10 pb-12 text-white md:pb-16">
         <Breadcrumbs items={crumbs} light />
         {eyebrow && <Reveal as="p" className="mt-6 t-eyebrow">{eyebrow}</Reveal>}
         <SplitWords as="h1" inView={false} delay={0.3} text={title} className="mt-3 max-w-[900px] t-display-xl" />

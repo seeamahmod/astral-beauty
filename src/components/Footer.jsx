@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { postJson, EMAIL_RE } from '../lib/utils.js'
-import { Parallax, Reveal, EASE } from './motion.jsx'
+import { Parallax, Reveal, EASE, useParallaxOn } from './motion.jsx'
 import { FacebookGlyph32, InstagramGlyph32, LocationOutline24, XTwitterGlyph32, YoutubeGlyph32, CheckOutline24 } from './icons'
 import store from '../assets/home/footer-store.webp'
 
@@ -139,7 +139,7 @@ function Newsletter() {
           placeholder="Email address"
           aria-invalid={state.status === 'error'}
           aria-describedby="nl-msg"
-          className="h-14 min-w-0 flex-1 bg-brand-300 px-5 text-[18px] tracking-[-0.09px] text-brand-900 outline-none placeholder:text-white focus:ring-2 focus:ring-brand-900"
+          className="h-14 w-full min-w-0 shrink-0 bg-brand-300 sm:w-auto sm:flex-1 px-5 text-[18px] tracking-[-0.09px] text-brand-900 outline-none placeholder:text-white focus:ring-2 focus:ring-brand-900"
         />
         <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={website} onChange={(e) => setWebsite(e.target.value)} name="website" />
         <button type="submit" disabled={state.status === 'loading'} className="btn h-14 bg-brand-900 text-[18px] font-medium text-white hover:bg-brand-700">
@@ -159,6 +159,7 @@ function InstagramBand() {
   const ref = useRef(null)
   const trackRef = useRef(null)
   const [dist, setDist] = useState(0)
+  const on = useParallaxOn()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const raw = useTransform(scrollYProgress, [0, 1], [0, -dist])
   const x = useSpring(raw, { stiffness: 120, damping: 30, mass: 0.4 })
@@ -181,10 +182,11 @@ function InstagramBand() {
         <span className="text-[32px] leading-none font-medium tracking-[-0.2px] md:text-headline-sm">Follow us on<br />Instagram</span>
         <InstagramGlyph32 className="size-7" />
       </div>
-      <div className="min-w-0 flex-1 overflow-hidden">
-        <motion.div ref={trackRef} style={{ x }} className="flex w-max">
+      {/* Desktop: the row slides left with the page. Phones/tablets: swipe it. */}
+      <div className={`min-w-0 flex-1 ${on ? 'overflow-hidden' : 'no-scrollbar snap-x snap-mandatory overflow-x-auto'}`}>
+        <motion.div ref={trackRef} style={on ? { x } : undefined} className="flex w-max">
           {INSTA.map((src, i) => (
-            <div key={i} className="group relative h-[300px] w-[240px] shrink-0 overflow-hidden sm:h-[380px] sm:w-[306px] md:h-[446px] md:w-[360px]">
+            <div key={i} className="group relative h-[300px] w-[240px] shrink-0 snap-start overflow-hidden sm:h-[380px] sm:w-[306px] md:h-[446px] md:w-[360px]">
               <motion.img
                 src={src}
                 alt=""
