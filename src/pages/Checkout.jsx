@@ -8,6 +8,7 @@ import { postJson, useDocumentTitle, EMAIL_RE } from '../lib/utils.js'
 import { Breadcrumbs } from '../components/PageHero.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
 import { OrderSummary } from './Cart.jsx'
+import Dropdown from '../components/Dropdown.jsx'
 import {
   AmericanExpressColored32, AppleColored32, BankAccountColored32, DiscoverColored32, GooglePayColored32, LockOutline24,
   MastercardColored32, MoneyBillOutline24, PaypalColored32, VisaColored32, ShieldLockOutline24, CircleInfoOutline24,
@@ -175,9 +176,8 @@ export default function Checkout() {
                 <Input id="ad-postal" label="Postal code (optional)" value={address.postal} onChange={setAddr('postal')} autoComplete="postal-code" maxLength={12} />
                 <div className="sm:col-span-2">
                   <label htmlFor="ad-country" className="field-label">Country</label>
-                  <select id="ad-country" className="field cursor-pointer border-brand-200" value={address.country} onChange={setAddr('country')} autoComplete="country">
-                    {COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
-                  </select>
+                  <Dropdown id="ad-country" variant="field" align="left" buttonClassName="border-brand-200" value={address.country}
+                    onChange={(v) => setAddress((a) => ({ ...a, country: v }))} options={COUNTRIES.map(([c, n]) => ({ value: c, label: n }))} />
                 </div>
               </div>
             </fieldset>

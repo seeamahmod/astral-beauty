@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { formatPrice } from '../data/catalog.js'
 import { useDocumentTitle } from '../lib/utils.js'
 import { EASE } from '../components/motion.jsx'
 import { RECEIPT_KEY } from './Checkout.jsx'
+import { DownloadOutline24 } from '../components/icons'
 
 const COUNTRY = { BD: 'Bangladesh', US: 'United States', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia', IN: 'India', AE: 'United Arab Emirates', SA: 'Saudi Arabia', SG: 'Singapore', MY: 'Malaysia', DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', SE: 'Sweden', IE: 'Ireland', JP: 'Japan', NZ: 'New Zealand' }
 
@@ -23,6 +24,41 @@ const fmtDate = (iso) => new Date(iso).toLocaleString('en-US', { day: '2-digit',
 export default function CheckoutSuccess() {
   useDocumentTitle('Thank You')
   const [r] = useState(readReceipt)
+  const receiptRef = useRef(null)
+  const [busy, setBusy] = useState('')
+
+  // Renders the receipt card to an image in the browser; the libraries load only when needed.
+  async function download(kind) {
+    const node = receiptRef.current
+    if (!node || busy) return
+    setBusy(kind)
+    try {
+      const { toPng } = await import('html-to-image')
+      const png = await toPng(node, { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: true })
+      const name = `Astral-receipt-${r.ref}`
+      if (kind === 'png') {
+        const a = document.createElement('a')
+        a.href = png
+        a.download = `${name}.png`
+        a.click()
+      } else {
+        const { jsPDF } = await import('jspdf')
+        const pdf = new jsPDF({ unit: 'pt', format: 'a4' })
+        const pageW = pdf.internal.pageSize.getWidth()
+        const pageH = pdf.internal.pageSize.getHeight()
+        const margin = 36
+        const w = pageW - margin * 2
+        const h = (node.offsetHeight / node.offsetWidth) * w
+        const scale = Math.min(1, (pageH - margin * 2) / h)
+        pdf.addImage(png, 'PNG', margin + (w - w * scale) / 2, margin, w * scale, h * scale)
+        pdf.save(`${name}.pdf`)
+      }
+    } catch {
+      window.alert('Sorry, the receipt couldn’t be downloaded. Please try again.')
+    } finally {
+      setBusy('')
+    }
+  }
 
   if (!r) {
     return (
@@ -60,8 +96,10 @@ export default function CheckoutSuccess() {
         {/* Receipt */}
         <motion.article
           initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.9, ease: EASE }}
+          ref={receiptRef}
           className="mt-10 w-full max-w-[760px] bg-white p-6 sm:p-10" aria-label="Order receipt"
         >
+          <p className="mb-6 flex items-baseline justify-between gap-4 border-b border-brand-100 pb-4"><span className="text-[24px] leading-none font-medium tracking-[-0.03em] text-brand-900">Astrál</span><span className="text-[13px] text-text-muted">Astrál Beauty · help@astralbeauty.com</span></p>
           <header className="flex flex-wrap items-start justify-between gap-6 border-b border-brand-100 pb-6">
             <div>
               <p className="t-caption text-text-muted">Order number</p>
@@ -127,10 +165,15 @@ export default function CheckoutSuccess() {
           </div>
         </motion.article>
 
-        <div className="mt-10 flex flex-wrap justify-center gap-3 print:hidden">
-          <Link to={trackHref} className="btn-dark">Track your order</Link>
-          <button type="button" className="btn-outline" onClick={() => window.print()}>Print receipt</button>
-          <Link to="/shop" className="btn-soft">Continue shopping</Link>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Link to={trackHref} className="btn-dark normal-case">Track your order</Link>
+          <button type="button" className="btn-outline normal-case" onClick={() => download('pdf')} disabled={!!busy}>
+            <DownloadOutline24 className="size-5" strokeWidth={1.5} /> {busy === 'pdf' ? 'Preparing PDF…' : 'Download PDF'}
+          </button>
+          <button type="button" className="btn-outline normal-case" onClick={() => download('png')} disabled={!!busy}>
+            <DownloadOutline24 className="size-5" strokeWidth={1.5} /> {busy === 'png' ? 'Preparing image…' : 'Download PNG'}
+          </button>
+          <Link to="/shop" className="btn-soft normal-case">Continue shopping</Link>
         </div>
       </div>
     </section>

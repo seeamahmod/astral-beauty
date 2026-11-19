@@ -15,8 +15,8 @@ const PAGE_SIZE = 12
 
 const SORTS = {
   featured: ['Featured', (a, b) => Number(!!b.bestseller) - Number(!!a.bestseller)],
-  'price-asc': ['Price: Low to High', (a, b) => a.price - b.price],
-  'price-desc': ['Price: High to Low', (a, b) => b.price - a.price],
+  'price-asc': ['Price: low to high', (a, b) => a.price - b.price],
+  'price-desc': ['Price: high to low', (a, b) => b.price - a.price],
   rating: ['Top rated', (a, b) => b.rating - a.rating],
   name: ['Name A–Z', (a, b) => a.name.localeCompare(b.name)],
 }

@@ -6,6 +6,7 @@ import { SplitHero } from '../components/PageHero.jsx'
 import { EASE, Reveal } from '../components/motion.jsx'
 import { CircleCheckOutline24, ClockOutline24, EnvelopeOutline24, LocationOutline24, PhoneOutline24 } from '../components/icons'
 import contactImg from '../assets/inner/contact.webp'
+import Dropdown from '../components/Dropdown.jsx'
 
 const TOPICS = [
   ['order', 'An existing order'],
@@ -110,10 +111,8 @@ export default function Contact() {
                     <input id="c-email" type="email" inputMode="email" className="field" autoComplete="email" maxLength={254} value={form.email} onChange={set('email')} aria-invalid={!!errors.email} aria-describedby="c-email-err" />
                   </Field>
                   <Field id="c-topic" label="Topic" error={errors.topic} wide>
-                    <select id="c-topic" className="field cursor-pointer" value={form.topic} onChange={set('topic')} aria-invalid={!!errors.topic} aria-describedby="c-topic-err">
-                      <option value="">Choose a topic…</option>
-                      {TOPICS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                    </select>
+                    <Dropdown id="c-topic" variant="field" align="left" placeholder="Choose a topic…" value={form.topic} invalid={!!errors.topic} describedBy="c-topic-err"
+                      onChange={(v) => set('topic')({ target: { value: v } })} options={TOPICS.map(([v, l]) => ({ value: v, label: l }))} />
                   </Field>
                   <Field id="c-message" label="Message" error={errors.message} wide>
                     <textarea id="c-message" rows={6} maxLength={2000} className="field h-auto py-4" value={form.message} onChange={set('message')} aria-invalid={!!errors.message} aria-describedby="c-message-err" />
