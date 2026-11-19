@@ -148,7 +148,7 @@ export default function Checkout() {
     if (!checkEmail()) return
     setStatus({ state: 'loading', message: '' })
     const res = await postJson('/api/bkash', { email: email.trim(), items: cart })
-    if (res.ok && typeof res.data.url === 'string' && /^https:\/\/[a-z0-9.-]*bka\.sh\//i.test(res.data.url)) {
+    if (res.ok && typeof res.data.url === 'string' && /^https:\/\/([a-z0-9-]+\.)*(bka\.sh|bkash\.com)\//i.test(res.data.url)) {
       saveReceipt({ provider: 'bKash', email: email.trim(), total: totals.total, items: cart })
       window.location.assign(res.data.url)
       return

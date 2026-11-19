@@ -75,7 +75,7 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(15000),
     })
     const data = await r.json()
-    if (!data.bkashURL || !/^https:\/\/[a-z0-9.-]*bka\.sh\//i.test(data.bkashURL)) throw new Error('create failed')
+    if (!data.bkashURL || !/^https:\/\/([a-z0-9-]+\.)*(bka\.sh|bkash\.com)\//i.test(data.bkashURL)) throw new Error('create failed')
     return send(res, 200, { ok: true, url: data.bkashURL })
   } catch {
     return send(res, 502, { ok: false, error: 'We could not start the bKash payment. Please try again.' })
