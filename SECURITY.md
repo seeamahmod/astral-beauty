@@ -28,4 +28,4 @@
 
 ## Reporting a vulnerability
 
-Please email **hello@astrabeauty.com** with details. Do not open a public issue for security problems.
+Please email **hello@astralbeauty.com** with details. Do not open a public issue for security problems.

@@ -68,7 +68,7 @@ export default function Contact() {
           <div className="flex flex-col gap-4">
             {[
               [PhoneOutline24, 'Call us', '(503) 338-2573'],
-              [EnvelopeOutline24, 'Email us', 'hello@astrabeauty.com'],
+              [EnvelopeOutline24, 'Email us', 'hello@astralbeauty.com'],
               [LocationOutline24, 'Visit our flagship', '214 Mercer Street, New York, NY 10012'],
               [ClockOutline24, 'Opening hours', 'Mon–Sat 10:00–19:00 · Sun 11:00–17:00'],
             ].map(([Icon, label, value, href], i) => (

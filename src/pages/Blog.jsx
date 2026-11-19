@@ -21,7 +21,7 @@ export default function Blog() {
         image={heroImg}
         alt="Smiling woman in a towel applying face cream"
         eyebrow="Beauty news"
-        title="The Astrá Journal"
+        title="The Astrál Journal"
         text="Expert skincare guides, makeup tips and stories from behind the scenes."
         crumbs={[['Journal']]}
       />

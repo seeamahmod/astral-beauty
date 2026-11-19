@@ -49,7 +49,7 @@ export default function Shop() {
       <BannerHero
         image={heroImg}
         alt="Minimal cream podiums bathed in warm light"
-        eyebrow="The Astrá collection"
+        eyebrow="The Astrál collection"
         title={catName ? `Shop ${catName}` : 'Shop all products'}
         text="Expert-formulated makeup and skincare, crafted with clean ingredients and made to enhance your natural beauty."
         crumbs={[['Shop']]}
@@ -154,7 +154,7 @@ function RitualBanner() {
   return (
     <section className="bg-white section-y">
       <div className="container-site grid items-center gap-10 md:grid-cols-2 md:gap-6">
-        <ParallaxImage src={ritualImg} alt="Astrá skincare jars arranged on a stone shelf" className="aspect-square w-full" strength={10} />
+        <ParallaxImage src={ritualImg} alt="Astrál skincare jars arranged on a stone shelf" className="aspect-square w-full" strength={10} />
         <div className="flex flex-col items-start gap-6 bg-surface-50 p-8 md:aspect-square md:justify-center md:p-14">
           <Reveal as="p" className="t-caption">The daily ritual</Reveal>
           <SplitWords text="Build A Routine That Loves You Back" className="t-headline-lg" />

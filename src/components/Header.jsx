@@ -134,8 +134,8 @@ export default function Header() {
             )}
           </nav>
 
-          <Link to="/" className="absolute left-1/2 -translate-x-1/2 text-[32px] leading-none font-medium tracking-[-1.5px] lg:text-headline-sm" aria-label="Astrá — home">
-            Astrá
+          <Link to="/" className="absolute left-1/2 -translate-x-1/2 text-[32px] leading-none font-medium tracking-[-1.5px] lg:text-headline-sm" aria-label="Astrál — home">
+            Astrál
           </Link>
 
           <div className="flex items-center gap-1.5 sm:gap-3">
@@ -223,7 +223,7 @@ function MobileMenu({ open, onClose }) {
             <button type="button" className="-ml-2 grid size-11 place-items-center" onClick={onClose} aria-label="Close menu">
               <XmarkOutline24 />
             </button>
-            <span className="text-[32px] leading-none font-medium tracking-[-1.5px]">Astrá</span>
+            <span className="text-[32px] leading-none font-medium tracking-[-1.5px]">Astrál</span>
             <span className="size-11" />
           </div>
           <nav aria-label="Mobile" className="flex flex-1 flex-col justify-center gap-1 overflow-y-auto px-6 pb-10">
@@ -235,7 +235,7 @@ function MobileMenu({ open, onClose }) {
               </motion.div>
             ))}
           </nav>
-          <p className="px-6 pb-8 text-[15px] text-text-muted">(503) 338-2573 · hello@astrabeauty.com</p>
+          <p className="px-6 pb-8 text-[15px] text-text-muted">(503) 338-2573 · hello@astralbeauty.com</p>
         </motion.div>
       )}
     </AnimatePresence>

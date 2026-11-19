@@ -35,11 +35,11 @@ export default function Footer() {
       <InstagramBand />
       <div className="flex flex-col lg:flex-row">
         <div className="flex flex-1 flex-col gap-16 bg-brand-900 px-4 py-14 sm:px-6 md:p-12 lg:gap-[116px] xl:p-[60px]">
-          <div className="flex flex-col gap-12 md:flex-row md:items-start md:gap-10">
+          <div className="flex flex-col gap-12 md:flex-row md:items-start md:gap-10 lg:flex-col xl:flex-row">
             <Reveal className="flex w-full max-w-[263px] shrink-0 flex-col gap-[21px]">
               <div className="h-[296px] w-full overflow-hidden">
                 <Parallax speed={0.06} className="h-[115%] w-full">
-                  <img src={store} alt="The Astrá flagship store" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={store} alt="The Astrál flagship store" loading="lazy" className="h-full w-full object-cover" />
                 </Parallax>
               </div>
               <p className="flex items-center gap-1.5 text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white">
@@ -48,13 +48,13 @@ export default function Footer() {
               </p>
             </Reveal>
 
-            <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+            <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-[1fr_1fr_auto]">
               <FooterCol title="Pages" items={PAGES} />
               <FooterCol title="Help" items={HELP} />
               <div className="col-span-2 flex flex-col gap-6 sm:col-span-1">
                 <p className="text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white">Contact</p>
                 <p className="t-body-md leading-none text-on-dark-muted">(503) 338-2573</p>
-                <p className="t-body-md leading-snug [overflow-wrap:anywhere] text-on-dark-muted">hello@astrabeauty.com</p>
+                <p className="t-body-md leading-snug [overflow-wrap:anywhere] text-on-dark-muted">hello@astralbeauty.com</p>
               </div>
             </div>
           </div>
@@ -75,7 +75,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-16 bg-brand-200 px-4 py-14 sm:px-6 md:p-12 lg:w-[552px] xl:p-[60px]">
+        <div className="flex flex-col justify-between gap-16 bg-brand-200 px-4 py-14 sm:px-6 md:p-12 lg:w-[420px] xl:w-[552px] xl:p-[60px]">
           <Newsletter />
           <p className="t-body-md text-brand-900">©{new Date().getFullYear()} SeeamAhmod</p>
         </div>
@@ -113,7 +113,7 @@ function Newsletter() {
     const res = await postJson('/api/newsletter', { email: email.trim(), website })
     if (res.ok) {
       setEmail('')
-      setState({ status: 'success', message: "You're on the list. Welcome to Astrá!" })
+      setState({ status: 'success', message: "You're on the list. Welcome to Astrál!" })
     } else {
       setState({ status: 'error', message: res.data?.errors?.email || res.data?.error || 'Something went wrong. Please try again.' })
     }

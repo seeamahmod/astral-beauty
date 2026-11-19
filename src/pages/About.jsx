@@ -25,7 +25,7 @@ const TEAM = [
 ]
 
 const MILESTONES = [
-  ['2019', 'Astrá is founded in a small studio with a single lipstick shade.'],
+  ['2019', 'Astrál is founded in a small studio with a single lipstick shade.'],
   ['2021', 'Our skincare line launches, built around barrier-first science.'],
   ['2023', 'Refillable packaging rolls out across the entire lipstick range.'],
   ['2026', 'Now shipping to 40+ countries with 2.5 million fans worldwide.'],
@@ -40,7 +40,7 @@ export default function About() {
         alt="Woman with dewy, glowing skin against a warm beige backdrop"
         eyebrow="Our company"
         title="Beauty That Begins With You"
-        text="Astrá was born from a simple belief: makeup and skincare should celebrate the face you already have — not hide it."
+        text="Astrál was born from a simple belief: makeup and skincare should celebrate the face you already have — not hide it."
         crumbs={[['Company']]}
       />
 
@@ -51,7 +51,7 @@ export default function About() {
             <Reveal as="p" className="t-eyebrow">Our story</Reveal>
             <SplitWords text="From One Lipstick To A Global Ritual" className="t-headline-lg" />
             <Reveal as="p" className="t-body-lg text-ink-muted">
-              Astrá started in 2019 at a kitchen table with one coral-red lipstick and a stubborn idea — that luxury beauty could be honest, kind and genuinely effective.
+              Astrál started in 2019 at a kitchen table with one coral-red lipstick and a stubborn idea — that luxury beauty could be honest, kind and genuinely effective.
             </Reveal>
             <Reveal as="p" delay={0.1} className="t-body-lg text-ink-muted">
               Today our team of chemists, dermatologists and artists creates every formula in small batches, testing each one on real skin across every tone and type.
@@ -107,7 +107,7 @@ export default function About() {
       <section className="bg-white section-y">
         <div className="container-site">
           <div className="flex flex-col gap-4">
-            <Reveal as="p" className="t-eyebrow">The people behind Astrá</Reveal>
+            <Reveal as="p" className="t-eyebrow">The people behind Astrál</Reveal>
             <SplitWords text="Meet Our Team" className="t-headline-lg" />
           </div>
           <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">

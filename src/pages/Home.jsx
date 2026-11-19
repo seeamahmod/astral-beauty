@@ -26,6 +26,9 @@ import elevate from '../assets/home/elevate.webp'
 import regimen from '../assets/home/regimen.webp'
 import latestMakeup from '../assets/home/latest-makeup.webp'
 import latestSkin from '../assets/home/latest-skin.webp'
+import latestEyes from '../assets/home/latest-eyes.webp'
+import latestLips from '../assets/home/latest-lips.webp'
+import latestRitual from '../assets/home/latest-ritual.webp'
 import review1 from '../assets/home/review-1.webp'
 import review2 from '../assets/home/review-2.webp'
 import review3 from '../assets/home/review-3.webp'
@@ -140,7 +143,7 @@ function Hero() {
         onPointerMove={onPointerMove}
         style={g ? { top: g.stickyTop } : undefined}
         className="sticky min-h-svh overflow-hidden bg-brand-100"
-        aria-label="Astrá — Redefining beauty standards"
+        aria-label="Astrál — Redefining beauty standards"
       >
         <div className="container-site relative flex flex-col items-center pt-12 pb-0 lg:block lg:h-[956px] lg:pt-0">
           <motion.div style={{ y: titleY, opacity: fade }} className="relative z-10 text-center lg:absolute lg:top-[57px] lg:left-1/2 lg:w-[649px] lg:-translate-x-1/2">
@@ -188,7 +191,7 @@ function Hero() {
               <motion.div style={on ? { y: smallY, rotate: smallRotate } : { rotate: 10 }} className="h-full w-full">
                 <motion.img
                   src={heroSmall}
-                  alt="Smiling woman holding a jar of Astrá cream"
+                  alt="Smiling woman holding a jar of Astrál cream"
                   fetchPriority="high"
                   initial={{ opacity: 0, scale: 0.6 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -212,7 +215,7 @@ function Hero() {
                 transition={{ duration: 1.4, ease: EASE, delay: 0.25 }}
               >
                 <motion.span style={{ opacity: shadowOpacity }} className="absolute inset-0 shadow-[0_40px_80px_-30px_rgba(69,48,48,0.55)]" aria-hidden="true" />
-                <img src={heroMain} alt="Woman applying an Astrá serum to her glowing skin" fetchPriority="high" className="relative h-full w-full object-cover" />
+                <img src={heroMain} alt="Woman applying an Astrál serum to her glowing skin" fetchPriority="high" className="relative h-full w-full object-cover" />
               </motion.div>
             </motion.div>
           </div>
@@ -222,10 +225,12 @@ function Hero() {
         <motion.div
           aria-hidden="true"
           style={on ? { y: wordY, opacity: fade } : undefined}
-          className="pointer-events-none relative z-0 -mb-[9vw] flex justify-center overflow-hidden leading-none lg:absolute lg:inset-x-0 lg:top-[543px] lg:mt-0"
+          // Figma: 684px wordmark, top edge 667px into a 1080px hero, so it bleeds off the sides below ~1800px.
+          // Anchored from the bottom (-271/684 em) so the visible slice stays the same at any viewport height.
+          className="pointer-events-none relative z-0 -mb-[7.5vw] flex justify-center overflow-hidden leading-none lg:absolute lg:inset-x-0 lg:bottom-[-0.396em] lg:m-0 lg:text-[min(684px,50vw)]"
         >
-          <p className="flex text-[min(47.5vw,684px)] leading-[0.82] font-medium tracking-[-0.025em] text-brand-900 lg:leading-none">
-            {'Astrá'.split('').map((ch, i) => (
+          <p className="flex text-[min(39.5vw,570px)] leading-[0.82] font-normal tracking-[-0.025em] whitespace-nowrap text-brand-900 lg:text-[length:inherit] lg:leading-none">
+            {'Astrál'.split('').map((ch, i) => (
               <motion.span
                 key={i}
                 className="inline-block"
@@ -273,10 +278,10 @@ function Welcome() {
   return (
     <section className="bg-white">
       <div className="container-site flex flex-col gap-8 pt-16 md:flex-row md:justify-between md:pt-24 xl:pt-section-y">
-        <Reveal as="p" className="t-eyebrow text-ink-900">Welcome to Astrá</Reveal>
+        <Reveal as="p" className="t-eyebrow text-ink-900">Welcome to Astrál</Reveal>
         <div className="flex flex-col items-start gap-8 md:w-[648px]">
           <ScrollFillText
-            dark="At Astrá, we see makeup as a tool"
+            dark="At Astrál, we see makeup as a tool"
             soft="for self-expression and creativity. We're here to help you explore and enhance your natural beauty."
           />
           <Reveal><Link to="/about" className="btn-soft">Our foundation</Link></Reveal>
@@ -287,7 +292,7 @@ function Welcome() {
   )
 }
 
-const GALLERY = [strip1, strip2, strip3, strip4, strip5, strip6, strip7].map((src, i) => [src, i === 3 ? 'Woman with a towel wrap applying a pink face mask' : 'Astrá beauty portrait'])
+const GALLERY = [strip1, strip2, strip3, strip4, strip5, strip6, strip7].map((src, i) => [src, i === 3 ? 'Woman with a towel wrap applying a pink face mask' : 'Astrál beauty portrait'])
 
 /** Figma sizes: small 370×386, large 525×555 (desktop); scaled down on smaller screens. */
 function gallerySizes(vw) {
@@ -474,9 +479,9 @@ function Regimen() {
       <div className="container-site flex flex-col gap-12 lg:flex-row lg:items-stretch">
         <div className="flex flex-1 flex-col justify-between gap-12">
           <div className="flex flex-col items-start gap-6">
-            <SplitWords text="Find Your Ideal Beauty Regimen At Astrá" className="t-headline-lg max-w-[589px] text-ink-900" />
+            <SplitWords text="Find Your Ideal Beauty Regimen At Astrál" className="t-headline-lg max-w-[589px] text-ink-900" />
             <Reveal as="p" className="t-body-lg text-ink-muted">
-              Astrá’s vision is to set new standards in the beauty industry through innovative, eco-friendly methods —
+              Astrál’s vision is to set new standards in the beauty industry through innovative, eco-friendly methods —
               expanding our influence to drive positive change in cosmetics and beyond.
             </Reveal>
             <Reveal delay={0.1}><Link to="/about#values" className="btn-soft">Our guiding principles</Link></Reveal>
@@ -556,40 +561,66 @@ function OurProducts() {
 
 /* ------------------------------------------------------------------ Latest in makeup / skincare */
 
+const LATEST = [
+  { img: latestMakeup, alt: 'Smiling woman holding a pink Astrál moisturiser', eyebrow: 'Latest in makeup', title: 'Unleash Your Inner Artist', text: 'Discover the latest makeup releases, perfect for expressing your unique style.', to: '/shop?category=makeup' },
+  { img: latestSkin, alt: 'Woman in a bathrobe holding an Astrál body lotion', eyebrow: 'Latest in skincare', title: 'Reveal Your Best Skin', text: 'Explore our innovative skincare line, designed for a radiant, healthy you.', to: '/shop?category=skincare', flip: true },
+  { img: latestEyes, alt: 'Woman with soft rose eyeshadow against a blush backdrop', eyebrow: 'Latest in eyes', title: 'Define Every Glance', text: 'Soft shadows and liners that build from barely there to beautifully bold.', to: '/shop?category=makeup' },
+  { img: latestLips, alt: 'Close-up of glossy lips beside a jar of lip scrub', eyebrow: 'Latest in lips', title: 'Kiss-Ready Comfort', text: 'Nourishing balms and satin colour that keep lips soft from morning to night.', to: '/shop?category=makeup', flip: true },
+  { img: latestRitual, alt: 'Woman holding a jar of rich face cream', eyebrow: 'Latest in rituals', title: 'Make Time For You', text: 'Rich creams and oils that turn your daily routine into a moment of calm.', to: '/shop?category=skincare' },
+]
+
+/** Desktop: each card pins below the header and the next one slides over it (stacked parallax). */
 function Latest() {
-  const rows = [
-    { img: latestMakeup, alt: 'Smiling woman holding a pink Astrá moisturiser', eyebrow: 'Latest in makeup', title: 'Unleash Your Inner Artist', text: 'Discover the latest makeup releases, perfect for expressing your unique style.', to: '/shop?category=makeup' },
-    { img: latestSkin, alt: 'Woman in a bathrobe holding an Astrá body lotion', eyebrow: 'Latest in skincare', title: 'Reveal Your Best Skin', text: 'Explore our innovative skincare line, designed for a radiant, healthy you.', to: '/shop?category=skincare', flip: true },
-  ]
+  const ref = useRef(null)
+  const on = useParallaxOn()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   return (
     <section className="bg-white section-y">
-      <div className="container-site flex flex-col gap-6">
-        {rows.map((r) => (
-          <div key={r.title} className={`grid gap-6 md:grid-cols-2 ${r.flip ? 'md:[&>*:first-child]:order-2' : ''}`}>
-            <ParallaxImage src={r.img} alt={r.alt} className="aspect-square w-full" strength={10} />
-            <div className="flex aspect-square flex-col items-center justify-center gap-[25px] bg-surface-50 px-6 text-center text-brand-900 max-md:aspect-auto max-md:py-16">
-              <div className="flex flex-col items-center gap-4">
-                <Reveal as="p" className="t-caption">{r.eyebrow}</Reveal>
-                <SplitWords text={r.title} className="t-headline-lg" />
-                <Reveal as="p" delay={0.15} className="max-w-[384px] text-body-md leading-normal tracking-body">{r.text}</Reveal>
-              </div>
-              <Reveal delay={0.25}><Link to={r.to} className="btn-soft">View our products</Link></Reveal>
-            </div>
-          </div>
+      <div ref={ref} className="container-site flex flex-col gap-6 lg:gap-10">
+        {LATEST.map((r, i) => (
+          <LatestCard key={r.title} row={r} index={i} n={LATEST.length} progress={scrollYProgress} stack={on} />
         ))}
       </div>
     </section>
   )
 }
 
+function LatestCard({ row: r, index, n, progress, stack }) {
+  // Cards underneath shrink and dim slightly as later cards cover them.
+  const scale = useTransform(progress, [index / n, 1], [1, 1 - (n - 1 - index) * 0.035])
+  const dim = useTransform(progress, [index / n, Math.min(1, (index + 1) / n)], [0, index === n - 1 ? 0 : 0.18])
+  return (
+    <div
+      className={stack ? 'sticky' : undefined}
+      style={stack ? { top: `calc(var(--header-offset, 64px) + 24px + ${index * 14}px)`, zIndex: index + 1 } : undefined}
+    >
+      <motion.div
+        style={stack ? { scale, transformOrigin: 'top center' } : undefined}
+        className={`relative grid gap-6 bg-white md:grid-cols-2 lg:h-[min(648px,calc(100svh-var(--header-offset,64px)-96px))] ${r.flip ? 'md:[&>*:first-child]:order-2' : ''}`}
+      >
+        <ParallaxImage src={r.img} alt={r.alt} className="aspect-square w-full lg:aspect-auto lg:h-full" strength={10} />
+        <div className="flex aspect-square flex-col items-center justify-center gap-[25px] bg-surface-50 px-6 text-center text-brand-900 max-md:aspect-auto max-md:py-16 lg:aspect-auto lg:h-full">
+          <div className="flex flex-col items-center gap-4">
+            <Reveal as="p" className="t-caption">{r.eyebrow}</Reveal>
+            <SplitWords text={r.title} className="t-headline-lg" />
+            <Reveal as="p" delay={0.15} className="max-w-[384px] text-body-md leading-normal tracking-body">{r.text}</Reveal>
+          </div>
+          <Reveal delay={0.25}><Link to={r.to} className="btn-soft">View our products</Link></Reveal>
+        </div>
+        {stack && <motion.span aria-hidden="true" style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-brand-900" />}
+      </motion.div>
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------------ Reviews accordion */
 
 const REVIEWS = [
-  { name: 'Chloe Bennett', role: 'Makeup artist', place: 'Miami, USA', avatar: review1, quote: 'Astrá Beauty products are a game changer! The quality and pigment are unmatched. I recommend them to all my clients.', tag: 'A must-have in every makeup kit!' },
+  { name: 'Chloe Bennett', role: 'Makeup artist', place: 'Miami, USA', avatar: review1, quote: 'Astrál Beauty products are a game changer! The quality and pigment are unmatched. I recommend them to all my clients.', tag: 'A must-have in every makeup kit!' },
   { name: 'David Lee', role: 'Beauty editor', place: 'London, UK', avatar: review2, quote: 'Rarely does a new brand get textures this right on the first try. The Luminous Foundation photographs beautifully and wears even better.', tag: 'Editorial-grade formulas at an honest price.' },
   { name: 'Priya Sharma', role: 'Content creator', place: 'Mumbai, India', avatar: review3, quote: 'I finally found shades that work with my undertone. The Satin Luxe Lipstick lasts through a full day of filming.', tag: 'My camera-ready staple.' },
   { name: 'Aisha Dubois', role: 'Skincare expert', place: 'Paris, France', avatar: review4, quote: 'The ingredient lists are clean and purposeful. Radiant Silk Cream repaired my clients’ barriers in two weeks.', tag: 'Skincare that truly respects the skin.' },
-  { name: 'Eva Müller', role: 'Beauty lover', place: 'Berlin, Germany', avatar: review5, quote: 'Beautiful packaging, refillable cases and products that actually perform. I’ve replaced half my routine with Astrá.', tag: 'Luxury that feels responsible.' },
+  { name: 'Eva Müller', role: 'Beauty lover', place: 'Berlin, Germany', avatar: review5, quote: 'Beautiful packaging, refillable cases and products that actually perform. I’ve replaced half my routine with Astrál.', tag: 'Luxury that feels responsible.' },
 ]
 
 function Reviews() {
@@ -665,7 +696,7 @@ function Reviews() {
 
 function BlogTeaser() {
   const posts = [
-    { slug: 'ethical-beauty', cat: 'Ethical beauty', date: 'Mar 01, 2026', text: "Discover Astrá Beauty's dedication to ethical practices and cruelty-free beauty products.", img: blog1 },
+    { slug: 'ethical-beauty', cat: 'Ethical beauty', date: 'Mar 01, 2026', text: "Discover Astrál Beauty's dedication to ethical practices and cruelty-free beauty products.", img: blog1 },
     { slug: 'sustainable-beauty', cat: 'Sustainable beauty', date: 'Feb 18, 2026', text: "Discover how we're embracing sustainability in beauty, from packaging to ingredients.", img: blog2, flip: true },
   ]
   return (

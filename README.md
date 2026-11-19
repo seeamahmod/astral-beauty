@@ -1,6 +1,6 @@
-# Astrá Beauty
+# Astrál Beauty
 
-An animated, secure and fully responsive beauty e-commerce site built from the **Astrá Beauty Product Landing Page** Figma design with React, Vite and Tailwind CSS. It includes the designed home page, a complete shop with product pages, bag and checkout (Stripe + PayPal), plus company, journal, contact, FAQ and policy pages.
+An animated, secure and fully responsive beauty e-commerce site built from the **Astrál Beauty Product Landing Page** Figma design with React, Vite and Tailwind CSS. It includes the designed home page, a complete shop with product pages, bag and checkout (Stripe + PayPal), plus company, journal, contact, FAQ and policy pages.
 
 **Live site:** [astra-beauty-three.vercel.app](https://astra-beauty-three.vercel.app)
 
@@ -41,7 +41,7 @@ An animated, secure and fully responsive beauty e-commerce site built from the *
 
 ## Design tokens
 
-Every colour, space, radius, size, type and motion value lives in [`src/index.css`](src/index.css) (`@theme` + `:root`) and mirrors the **Astrá Tokens** variable collection in Figma. Each Figma text style (Display/XL, Headline/LG, Body/MD, Button/LG …) has a matching `t-*` utility class, e.g. `t-display-md`, `t-headline-lg`, `t-body-md`, `t-button-lg`.
+Every colour, space, radius, size, type and motion value lives in [`src/index.css`](src/index.css) (`@theme` + `:root`) and mirrors the **Astrál Tokens** variable collection in Figma. Each Figma text style (Display/XL, Headline/LG, Body/MD, Button/LG …) has a matching `t-*` utility class, e.g. `t-display-md`, `t-headline-lg`, `t-body-md`, `t-button-lg`.
 
 ## Getting started
 
@@ -76,7 +76,7 @@ Copy [`.env.example`](.env.example) — it documents every variable. Set them in
 ## Project structure
 
 ```
-astra-beauty/
+astral-beauty/
 ├── api/                  # Vercel functions: checkout (Stripe), contact, newsletter + shared guards
 ├── public/               # favicon, robots.txt
 ├── scripts/              # image optimiser, vercel.json header sync
@@ -93,7 +93,7 @@ astra-beauty/
 
 ## Credits
 
-- Design: Astrá Beauty Product Landing Page (Figma), designed by SeeamAhmod.
+- Design: Astrál Beauty Product Landing Page (Figma), designed by SeeamAhmod.
 - Inner-page photography: [Unsplash](https://unsplash.com) contributors, used under the Unsplash License.
 - Icons: [Nucleo](https://nucleoapp.com).
 - Typeface: Inter Tight (SIL Open Font License).

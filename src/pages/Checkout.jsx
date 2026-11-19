@@ -403,7 +403,7 @@ function PayPalButtons({ email, onBeforePay, emailValid }) {
             return actions.order.create({
               intent: 'CAPTURE',
               purchase_units: [{
-                description: 'Astrá Beauty order',
+                description: 'Astrál Beauty order',
                 amount: {
                   currency_code: 'USD',
                   value: (total / 100).toFixed(2),

@@ -39,13 +39,13 @@ export function orderEmail(order, site) {
     .join('')
   const address = [c.name, c.line1, [c.city, c.postal].filter(Boolean).join(' '), c.country, c.phone].filter(Boolean).map(esc).join('<br>')
 
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Astrá order ${esc(order.ref)}</title></head>
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Astrál order ${esc(order.ref)}</title></head>
 <body style="margin:0;padding:0;background:${C.blush}">
-<div style="display:none;max-height:0;overflow:hidden">Order ${esc(order.ref)} is confirmed — thank you for shopping with Astrá.</div>
+<div style="display:none;max-height:0;overflow:hidden">Order ${esc(order.ref)} is confirmed — thank you for shopping with Astrál.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.blush}"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff">
   <tr><td style="background:${C.brand};padding:12px;text-align:center;font:500 12px/1 ${FONT};letter-spacing:.06em;color:#d5c3c3;text-transform:uppercase">Free worldwide shipping on orders over $50</td></tr>
-  <tr><td style="padding:36px 40px 8px;text-align:center;font:500 40px/1 ${FONT};letter-spacing:-1.5px;color:${C.brand}">Astrá</td></tr>
+  <tr><td style="padding:36px 40px 8px;text-align:center;font:500 40px/1 ${FONT};letter-spacing:-1.5px;color:${C.brand}">Astrál</td></tr>
   <tr><td style="padding:28px 40px 0;text-align:center">
     <p style="margin:0 0 10px;font:500 13px/1 ${FONT};letter-spacing:.08em;text-transform:uppercase;color:${C.muted}">Order confirmed</p>
     <h1 style="margin:0;font:500 34px/1.15 ${FONT};letter-spacing:-1px;color:${C.brand}">Thank you, ${esc((c.name || '').split(' ')[0] || 'beautiful')}.</h1>
@@ -76,12 +76,12 @@ export function orderEmail(order, site) {
     <p style="margin:14px 0 0;font:400 13px/1.5 ${FONT};color:${C.muted}">Or visit ${esc(site.replace(/^https?:\/\//, ''))}/track and enter <strong style="color:${C.brand}">${esc(order.ref)}</strong> with this email address.</p>
   </td></tr>
   <tr><td style="padding:32px 40px;margin-top:24px;background:${C.brand};font:400 13px/1.7 ${FONT};color:rgba(255,255,255,.75);text-align:center">
-    Questions? Reply to this email or call (503) 338-2573.<br>©${new Date().getFullYear()} Astrá Beauty · 214 Mercer Street, New York, NY 10012
+    Questions? Reply to this email or call (503) 338-2573.<br>©${new Date().getFullYear()} Astrál Beauty · 214 Mercer Street, New York, NY 10012
   </td></tr>
 </table></td></tr></table></body></html>`
 
   const text = [
-    `Astrá — Order confirmed`,
+    `Astrál — Order confirmed`,
     `Order number: ${order.ref}`,
     `Placed on: ${date}`,
     '',
@@ -97,7 +97,7 @@ export function orderEmail(order, site) {
     `Track your order: ${track}`,
   ].join('\n')
 
-  return { subject: `Your Astrá order ${order.ref} is confirmed`, html, text }
+  return { subject: `Your Astrál order ${order.ref} is confirmed`, html, text }
 }
 
 let transport
@@ -112,13 +112,13 @@ export async function sendOrderEmail(order, site) {
     })
     const { subject, html, text } = orderEmail(order, site)
     await transport.sendMail({
-      from: `"${process.env.MAIL_FROM_NAME || 'Astrá Beauty'}" <${process.env.SMTP_USER}>`,
+      from: `"${process.env.MAIL_FROM_NAME || 'Astrál Beauty'}" <${process.env.SMTP_USER}>`,
       to: order.email,
       replyTo: process.env.SMTP_USER,
       subject,
       html,
       text,
-      attachments: [{ filename: `Astra-receipt-${order.ref}.html`, content: html, contentType: 'text/html' }],
+      attachments: [{ filename: `Astral-receipt-${order.ref}.html`, content: html, contentType: 'text/html' }],
     })
     return true
   } catch {

@@ -43,7 +43,7 @@ export async function postJson(url, body) {
 
 export function useDocumentTitle(title) {
   useEffect(() => {
-    document.title = title ? `${title} — Astrá Beauty` : 'Astrá Beauty — Redefining Beauty Standards'
+    document.title = title ? `${title} — Astrál Beauty` : 'Astrál Beauty — Redefining Beauty Standards'
   }, [title])
 }
 

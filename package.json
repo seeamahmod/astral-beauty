@@ -1,9 +1,9 @@
 {
-  "name": "astra-beauty",
+  "name": "astral-beauty",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Astrá Beauty — an animated, secure, fully responsive beauty e-commerce site built with React, Vite and Tailwind CSS, with Stripe and PayPal checkout.",
+  "description": "Astrál Beauty — an animated, secure, fully responsive beauty e-commerce site built with React, Vite and Tailwind CSS, with Stripe and PayPal checkout.",
   "license": "MIT",
   "author": "Seeam Ahmod",
   "engines": {
