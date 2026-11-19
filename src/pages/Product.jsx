@@ -41,7 +41,7 @@ function ProductView({ product }) {
     ['Description', product.description],
     ['Key ingredients', product.ingredients],
     ['How to use', product.category === 'skincare' ? 'Apply morning and/or evening to clean skin. Follow with moisturiser and SPF during the day.' : product.category === 'tools' ? 'Sweep in light circular motions. Wash weekly with gentle soap and lay flat to dry.' : 'Apply directly or with a brush, building coverage in thin layers. Remove with Velvet Cream Cleanser.'],
-    ['Shipping & returns', 'Free worldwide shipping on orders over $50, otherwise $5.95. Dispatch within 24 hours. Hassle-free returns within 14 days.'],
+    ['Shipping & returns', 'Free worldwide shipping on orders over $500, otherwise $5.95. Dispatch within 24 hours. Hassle-free returns within 14 days.'],
   ]
 
   return (
@@ -139,7 +139,7 @@ function ProductView({ product }) {
                 </button>
               </Reveal>
               <Reveal className="grid gap-3 text-[15px] sm:grid-cols-3">
-                {[[TruckOutline24, 'Free shipping over $50'], [ShieldLockOutline24, 'Secure checkout'], [LeafOutline24, 'Cruelty-free & vegan']].map(([Icon, t]) => (
+                {[[TruckOutline24, 'Free shipping over $500'], [ShieldLockOutline24, 'Secure checkout'], [LeafOutline24, 'Cruelty-free & vegan']].map(([Icon, t]) => (
                   <p key={t} className="flex items-center gap-2 bg-surface-50 px-4 py-3"><Icon className="size-5 shrink-0" strokeWidth={1.5} />{t}</p>
                 ))}
               </Reveal>

@@ -64,7 +64,7 @@ export default function Header() {
   return (
     <>
       <div className="flex h-11 items-center justify-center bg-brand-900 px-4 text-center">
-        <p className="t-button-md text-[13px] uppercase text-topbar-text sm:text-body-md">Free worldwide shipping on orders over $50</p>
+        <p className="t-button-md text-[13px] uppercase text-topbar-text sm:text-body-md">Free worldwide shipping on orders over $500</p>
       </div>
 
       <motion.header

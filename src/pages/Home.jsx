@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTrans
 import { BESTSELLERS } from '../data/products.js'
 import { useDocumentTitle } from '../lib/utils.js'
 import ProductCard from '../components/ProductCard.jsx'
-import { CountUp, EASE, Parallax, ParallaxImage, Reveal, SplitWords, useParallaxOn } from '../components/motion.jsx'
+import { CountUp, EASE, Parallax, ParallaxImage, Reveal, ScrollIn, SMOOTH, SplitWords, useParallaxOn, useTouchMotion } from '../components/motion.jsx'
 import { ArrowUpRightOutline24, HandHoldingCoinOutline24, PlusOutline24, ShieldLockOutline24, TruckOutline24 } from '../components/icons'
 
 import heroMain from '../assets/home/hero-main.webp'
@@ -345,7 +345,7 @@ function GalleryRow() {
     <div className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-16 md:mt-16 md:gap-6 md:px-8 md:pb-24">
       {GALLERY.map(([src, alt], i) => (
         <Reveal key={i} delay={Math.min(i, 3) * 0.08} className="aspect-[370/386] w-[68vw] max-w-[320px] shrink-0 snap-center overflow-hidden bg-surface-50 md:w-[280px]">
-          <img src={src} alt={alt} loading="lazy" decoding="async" draggable="false" className="h-full w-full object-cover" />
+          <ParallaxImage src={src} alt={alt} reveal={false} className="h-full w-full" />
         </Reveal>
       ))}
     </div>
@@ -454,11 +454,16 @@ function Elevate() {
   const y = useTransform(scrollYProgress, [0, 1], ['-18%', '18%'])
   const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.3, 1.15, 1.3])
   const textY = useTransform(scrollYProgress, [0, 1], [80, -80])
+  // Phones/tablets: the photo eases out of a zoom and the copy rises as the band scrolls in.
+  const touch = useTouchMotion()
+  const sp = useSpring(scrollYProgress, SMOOTH)
+  const touchScale = useTransform(sp, [0, 0.5], [1.25, 1])
+  const touchTextY = useTransform(sp, [0, 0.5], [60, 0])
   return (
     <section ref={ref} className="relative flex h-[620px] items-center justify-center overflow-hidden md:h-[700px] lg:h-[calc(393px+25vw)] lg:max-h-[1000px]">
-      <motion.img src={elevate} alt="" aria-hidden="true" loading="lazy" style={on ? { y, scale } : undefined} className="absolute inset-0 h-full w-full object-cover" />
+      <motion.img src={elevate} alt="" aria-hidden="true" loading="lazy" style={on ? { y, scale } : touch ? { scale: touchScale } : undefined} className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-scrim" />
-      <motion.div style={on ? { y: textY } : undefined} className="relative z-10 flex flex-col items-center gap-8 px-4 text-center text-white">
+      <motion.div style={on ? { y: textY } : touch ? { y: touchTextY } : undefined} className="relative z-10 flex flex-col items-center gap-8 px-4 text-center text-white">
         <div className="flex flex-col items-center gap-6">
           <SplitWords text="Your Beauty, Elevated" className="t-display-xl" />
           <Reveal as="p" delay={0.2} className="max-w-[569px] t-paragraph-lg">
@@ -507,7 +512,7 @@ function Regimen() {
 
 function TrustBar() {
   const items = [
-    [TruckOutline24, 'Global delivery', 'Free shipping on orders over $50'],
+    [TruckOutline24, 'Global delivery', 'Free shipping on orders over $500'],
     [ShieldLockOutline24, 'Secure payments', 'Encrypted, secure transactions'],
     [HandHoldingCoinOutline24, 'Guaranteed authenticity', 'Hassle-free returns within 14 days'],
   ]
@@ -589,8 +594,9 @@ function LatestCard({ row: r, index, n, progress, stack }) {
   // Cards underneath shrink and dim slightly as later cards cover them.
   const scale = useTransform(progress, [index / n, 1], [1, 1 - (n - 1 - index) * 0.035])
   const dim = useTransform(progress, [index / n, Math.min(1, (index + 1) / n)], [0, index === n - 1 ? 0 : 0.18])
+  const Wrap = stack ? 'div' : ScrollIn
   return (
-    <div
+    <Wrap
       className={stack ? 'sticky' : undefined}
       style={stack ? { top: `calc(var(--header-offset, 64px) + 24px + ${index * 14}px)`, zIndex: index + 1 } : undefined}
     >
@@ -609,7 +615,7 @@ function LatestCard({ row: r, index, n, progress, stack }) {
         </div>
         {stack && <motion.span aria-hidden="true" style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-brand-900" />}
       </motion.div>
-    </div>
+    </Wrap>
   )
 }
 

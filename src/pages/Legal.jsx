@@ -29,7 +29,7 @@ const PAGES = {
   shipping: {
     title: 'Shipping & returns',
     sections: [
-      ['Shipping', ['Orders ship within 24 hours on business days from our studio.', 'Free worldwide shipping on orders over $50; a flat $5.95 applies otherwise.', 'Standard delivery takes 3–7 business days. A tracking link is emailed as soon as your parcel ships.']],
+      ['Shipping', ['Orders ship within 24 hours on business days from our studio.', 'Free worldwide shipping on orders over $500; a flat $5.95 applies otherwise.', 'Standard delivery takes 3–7 business days. A tracking link is emailed as soon as your parcel ships.']],
       ['Returns', ['Unopened products may be returned within 14 days of delivery for a full refund.', 'If an opened product doesn’t suit your skin, contact us within 14 days — we’ll offer an exchange or store credit.']],
       ['Refunds', ['Refunds are issued to your original payment method within 5 business days of receiving your return.']],
       ['Damaged items', ['If anything arrives damaged, email a photo to help@astralbeauty.com within 7 days and we’ll send a replacement at no cost.']],

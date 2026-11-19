@@ -44,7 +44,7 @@ export function orderEmail(order, site) {
 <div style="display:none;max-height:0;overflow:hidden">Order ${esc(order.ref)} is confirmed — thank you for shopping with Astrál.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.blush}"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff">
-  <tr><td style="background:${C.brand};padding:12px;text-align:center;font:500 12px/1 ${FONT};letter-spacing:.06em;color:#d5c3c3;text-transform:uppercase">Free worldwide shipping on orders over $50</td></tr>
+  <tr><td style="background:${C.brand};padding:12px;text-align:center;font:500 12px/1 ${FONT};letter-spacing:.06em;color:#d5c3c3;text-transform:uppercase">Free worldwide shipping on orders over $500</td></tr>
   <tr><td style="padding:36px 40px 8px;text-align:center;font:500 40px/1 ${FONT};letter-spacing:-1.5px;color:${C.brand}">Astrál</td></tr>
   <tr><td style="padding:28px 40px 0;text-align:center">
     <p style="margin:0 0 10px;font:500 13px/1 ${FONT};letter-spacing:.08em;text-transform:uppercase;color:${C.muted}">Order confirmed</p>

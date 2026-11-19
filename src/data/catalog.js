@@ -86,7 +86,7 @@ export const CATALOG = [
 
 export const CATALOG_BY_ID = Object.fromEntries(CATALOG.map((p) => [p.id, p]))
 
-export const FREE_SHIPPING_THRESHOLD = 5000
+export const FREE_SHIPPING_THRESHOLD = 50000
 export const SHIPPING_FLAT = 595
 export const MAX_QTY = 10
 
