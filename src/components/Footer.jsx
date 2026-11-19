@@ -42,10 +42,10 @@ export default function Footer() {
                   <img src={store} alt="The Astrál flagship store" loading="lazy" className="h-full w-full object-cover" />
                 </Parallax>
               </div>
-              <p className="flex items-center gap-1.5 text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white">
+              <Link to="/404" className="flex w-fit items-center gap-1.5 text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white">
                 <LocationOutline24 strokeWidth={1.5} />
-                <span>Visit our store</span>
-              </p>
+                <span className="link-underline">Visit our store</span>
+              </Link>
             </Reveal>
 
             <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-[1fr_1fr_auto]">
@@ -54,7 +54,7 @@ export default function Footer() {
               <div className="col-span-2 flex flex-col gap-6 sm:col-span-1">
                 <p className="text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white">Contact</p>
                 <p className="t-body-md leading-none text-on-dark-muted">(503) 338-2573</p>
-                <p className="t-body-md leading-snug [overflow-wrap:anywhere] text-on-dark-muted">help@astralbeauty.com</p>
+                <Link to="/404" className="t-body-md w-fit leading-snug [overflow-wrap:anywhere] text-on-dark-muted transition-colors hover:text-white"><span className="link-underline">help@astralbeauty.com</span></Link>
               </div>
             </div>
           </div>
@@ -64,11 +64,11 @@ export default function Footer() {
             <ul className="flex gap-2">
               {SOCIAL.map(([label, Icon]) => (
                 <li key={label}>
-                  <span role="img" aria-label={label}
+                  <Link to="/404" aria-label={label}
                     className="grid size-10 place-items-center rounded-social bg-brand-700 text-white transition-transform duration-300 hover:-translate-y-1 hover:bg-brand-300 hover:text-brand-900"
                   >
                     <Icon className="size-[18px]" />
-                  </span>
+                  </Link>
                 </li>
               ))}
             </ul>
