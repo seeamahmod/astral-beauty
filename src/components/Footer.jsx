@@ -54,7 +54,7 @@ export default function Footer() {
               <div className="col-span-2 flex flex-col gap-6 sm:col-span-1">
                 <p className="text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white">Contact</p>
                 <p className="t-body-md leading-none text-on-dark-muted">(503) 338-2573</p>
-                <p className="t-body-md leading-snug [overflow-wrap:anywhere] text-on-dark-muted">hello@astralbeauty.com</p>
+                <p className="t-body-md leading-snug [overflow-wrap:anywhere] text-on-dark-muted">help@astralbeauty.com</p>
               </div>
             </div>
           </div>

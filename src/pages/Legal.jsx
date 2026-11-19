@@ -12,7 +12,7 @@ const PAGES = {
       ['What we collect', ['When you place an order, our payment partners (Stripe and PayPal) collect your name, shipping address and payment details on their own secure pages. We receive your email, order contents and shipping address to fulfil your order. We never receive or store your full card number.']],
       ['Contact and newsletter', ['If you contact us or join our newsletter, we store your name, email and message only to reply to you or send the updates you asked for. You can unsubscribe at any time from any email.']],
       ['Cookies and storage', ['We do not use advertising or tracking cookies. Your bag and wishlist are saved in your own browser’s local storage so they persist between visits; they never leave your device until you check out.']],
-      ['Your rights', ['You may request access to, correction of, or deletion of your personal data at any time by emailing hello@astralbeauty.com. We respond within 30 days.']],
+      ['Your rights', ['You may request access to, correction of, or deletion of your personal data at any time by emailing help@astralbeauty.com. We respond within 30 days.']],
       ['Security', ['All traffic is encrypted with HTTPS and protected by strict security headers, including a Content Security Policy. Access to customer data is limited to the team members who need it to fulfil orders.']],
     ],
   },
@@ -32,7 +32,7 @@ const PAGES = {
       ['Shipping', ['Orders ship within 24 hours on business days from our studio.', 'Free worldwide shipping on orders over $50; a flat $5.95 applies otherwise.', 'Standard delivery takes 3–7 business days. A tracking link is emailed as soon as your parcel ships.']],
       ['Returns', ['Unopened products may be returned within 14 days of delivery for a full refund.', 'If an opened product doesn’t suit your skin, contact us within 14 days — we’ll offer an exchange or store credit.']],
       ['Refunds', ['Refunds are issued to your original payment method within 5 business days of receiving your return.']],
-      ['Damaged items', ['If anything arrives damaged, email a photo to hello@astralbeauty.com within 7 days and we’ll send a replacement at no cost.']],
+      ['Damaged items', ['If anything arrives damaged, email a photo to help@astralbeauty.com within 7 days and we’ll send a replacement at no cost.']],
     ],
   },
   license: {

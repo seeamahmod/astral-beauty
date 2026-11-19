@@ -235,7 +235,7 @@ function MobileMenu({ open, onClose }) {
               </motion.div>
             ))}
           </nav>
-          <p className="px-6 pb-8 text-[15px] text-text-muted">(503) 338-2573 · hello@astralbeauty.com</p>
+          <p className="px-6 pb-8 text-[15px] text-text-muted">(503) 338-2573 · help@astralbeauty.com</p>
         </motion.div>
       )}
     </AnimatePresence>

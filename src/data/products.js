@@ -7,6 +7,9 @@ import home3 from '../assets/home/product-3.webp'
 import home4 from '../assets/home/product-4.webp'
 import home5 from '../assets/home/product-5.webp'
 import home6 from '../assets/home/product-6.webp'
+import home7 from '../assets/home/product-7.webp'
+import home8 from '../assets/home/product-8.webp'
+import home9 from '../assets/home/product-9.webp'
 
 // Catalogue photography for the inner pages — every file is unique.
 const inner = import.meta.glob('../assets/inner/p-*.webp', { eager: true, import: 'default' })
@@ -19,6 +22,9 @@ const HOME_IMAGES = {
   'satin-luxe-lipstick': home4,
   'elegant-nude-foundation': home5,
   'radiant-silk-cream': home6,
+  'golden-glow-serum': home7,
+  'rose-face-oil': home8,
+  'blush-quad': home9,
 }
 
 // Three extra, unique detail shots per product for the product-page gallery.
