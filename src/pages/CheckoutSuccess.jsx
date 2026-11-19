@@ -5,6 +5,7 @@ import { formatPrice, shippingText } from '../data/catalog.js'
 import { useDocumentTitle } from '../lib/utils.js'
 import { EASE } from '../components/motion.jsx'
 import { RECEIPT_KEY } from './Checkout.jsx'
+import { regionName } from '../data/regions.js'
 import { DownloadOutline24 } from '../components/icons'
 
 const COUNTRY = { BD: 'Bangladesh', US: 'United States', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia', IN: 'India', AE: 'United Arab Emirates', SA: 'Saudi Arabia', SG: 'Singapore', MY: 'Malaysia', DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', SE: 'Sweden', IE: 'Ireland', JP: 'Japan', NZ: 'New Zealand' }
@@ -155,7 +156,7 @@ export default function CheckoutSuccess() {
               <p className="text-text-muted">Ship to</p>
               <p className="mt-1 font-medium">{ship.name}</p>
               <p className="text-text-muted">{ship.line1}</p>
-              <p className="text-text-muted">{[ship.city, ship.postal].filter(Boolean).join(' ')}</p>
+              <p className="text-text-muted">{[ship.city, regionName(ship.country, ship.state), ship.postal].filter(Boolean).join(', ')}</p>
               <p className="text-text-muted">{COUNTRY[ship.country] || ship.country}</p>
             </div>
             <div>

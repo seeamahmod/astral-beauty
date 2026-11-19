@@ -53,6 +53,6 @@ export default async function handler(req, res) {
   // Everything the thank-you page needs to show a full receipt.
   return send(res, 200, {
     ok: true,
-    order: { ref: order.ref, created_at: order.created_at, method, payment_status: order.payment_status, last4: method === 'cod' ? null : last4, items: order.items, subtotal, discount, coupon: coupon?.code || null, shipping, total, ship_to: { name: customer.name, phone: customer.phone, line1: customer.line1, city: customer.city, postal: customer.postal, country: customer.country, area: customer.area }, email: customer.email },
+    order: { ref: order.ref, created_at: order.created_at, method, payment_status: order.payment_status, last4: method === 'cod' ? null : last4, items: order.items, subtotal, discount, coupon: coupon?.code || null, shipping, total, ship_to: { name: customer.name, phone: customer.phone, line1: customer.line1, city: customer.city, postal: customer.postal, state: customer.state, country: customer.country, area: customer.area }, email: customer.email },
   })
 }

@@ -1,4 +1,5 @@
 import { EMAIL_RE, NAME_RE } from './_lib.js'
+import { isValidRegion, regionsFor } from '../src/data/regions.js'
 
 // Order persistence via Supabase. Orders live in a private schema; the API can only reach
 // three SECURITY DEFINER functions, each of which requires ORDERS_API_SECRET (server-only).
@@ -48,7 +49,9 @@ export function readCustomer(body) {
     city: tidy(a.city, 60),
     postal: tidy(a.postal, 12),
     country: tidy(a.country, 2).toUpperCase(),
+    state: tidy(a.state, 4).toUpperCase(),
   }
+  if (!regionsFor(customer.country)) customer.state = ''
   const errors = {}
   if (!EMAIL_RE.test(customer.email)) errors.email = 'Please enter a valid email address.'
   if (!NAME_RE.test(customer.name)) errors.name = 'Please enter your full name.'
@@ -56,5 +59,6 @@ export function readCustomer(body) {
   if (customer.line1.length < 4) errors.line1 = 'Please enter your street address.'
   if (customer.city.length < 2) errors.city = 'Please enter your city.'
   if (!/^[A-Z]{2}$/.test(customer.country)) errors.country = 'Please choose your country.'
+  else if (!isValidRegion(customer.country, customer.state)) errors.state = `Please choose your ${regionsFor(customer.country).label.toLowerCase()}.`
   return { customer, errors }
 }

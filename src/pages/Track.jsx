@@ -7,6 +7,7 @@ import { Breadcrumbs } from '../components/PageHero.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
 import { Field } from './Contact.jsx'
 import { METHODS } from './Checkout.jsx'
+import { regionName } from '../data/regions.js'
 import { BoxRibbonOutline24, CheckOutline24, CircleInfoOutline24, TruckOutline24, MagnifierOutline24 } from '../components/icons'
 
 const STEPS = [
@@ -140,7 +141,7 @@ export default function Track() {
 
                 <dl className="mt-10 grid gap-6 border-t border-brand-100 pt-8 text-[15px] sm:grid-cols-3">
                   <div><dt className="text-text-muted">Payment</dt><dd className="mt-1 font-medium">{METHOD[order.method] || order.method}<br /><span className="font-normal text-text-muted">{PAYMENT[order.payment_status]}</span></dd></div>
-                  <div><dt className="text-text-muted">Ship to</dt><dd className="mt-1 font-medium">{[order.ship_to?.name, order.ship_to?.city, order.ship_to?.country].filter(Boolean).join(', ') || '—'}</dd></div>
+                  <div><dt className="text-text-muted">Ship to</dt><dd className="mt-1 font-medium">{[order.ship_to?.name, order.ship_to?.city, regionName(order.ship_to?.country, order.ship_to?.state), order.ship_to?.country].filter(Boolean).join(', ') || '—'}</dd></div>
                   <div><dt className="text-text-muted">Total</dt><dd className="mt-1 font-medium">{formatPrice(order.total)}</dd></div>
                 </dl>
               </div>
