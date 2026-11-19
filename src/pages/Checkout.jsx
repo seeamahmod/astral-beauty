@@ -226,7 +226,7 @@ export default function Checkout() {
                   <label htmlFor="ad-phone" className="field-label">Phone</label>
                   <div className="flex">
                     <Dropdown id="ad-dial" variant="field" align="left" ariaLabel={`Country code: ${dial}`} value={dialCountry || address.country} onChange={setDialCountry}
-                      options={DIAL_OPTIONS} className="w-[124px] shrink-0" buttonClassName="border-brand-200 border-r-0 px-4" panelClassName="w-72" />
+                      options={DIAL_OPTIONS} className="w-[132px] shrink-0" buttonClassName="border-brand-200 border-r-0 gap-1.5! px-3! [&_.truncate]:overflow-visible" panelClassName="w-72" />
                     <input id="ad-phone" className="field min-w-0 border-brand-200" value={address.phone} onChange={(e) => setAddress((a) => ({ ...a, phone: e.target.value.replace(/\D/g, '').slice(0, 14) }))}
                       autoComplete="tel-national" inputMode="tel" maxLength={14} placeholder={address.country === 'BD' ? '1711000000' : 'Phone number'} aria-invalid={!!errors.phone} aria-describedby="ad-phone-err" />
                   </div>
