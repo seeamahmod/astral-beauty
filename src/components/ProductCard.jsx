@@ -6,7 +6,7 @@ import { EASE } from './motion.jsx'
 import { HeartGlyph24, HeartOutline24, PlusOutline24 } from './icons'
 
 /** Product tile from the Figma "Our Products" grid: 495px image, name, price, round wishlist button. */
-export default function ProductCard({ product, image = product.image, index = 0, badge = true, imageClass = 'h-[380px] sm:h-[420px] xl:h-[495px]' }) {
+export default function ProductCard({ product, image = product.image, index = 0, badge = true, wishlist = true, imageClass = 'h-[380px] sm:h-[420px] xl:h-[495px]' }) {
   const { toggleWishlist, isWished, addToCart } = useShop()
   const wished = isWished(product.id)
   return (
@@ -44,7 +44,7 @@ export default function ProductCard({ product, image = product.image, index = 0,
         <PlusOutline24 className="size-4" /> Add to bag
       </button>
 
-      <button
+      {wishlist && (<button
         type="button"
         onClick={() => toggleWishlist(product.id)}
         aria-pressed={wished}
@@ -54,7 +54,7 @@ export default function ProductCard({ product, image = product.image, index = 0,
         <motion.span key={String(wished)} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }}>
           {wished ? <HeartGlyph24 className="size-6" /> : <HeartOutline24 className="size-6" strokeWidth={1.5} />}
         </motion.span>
-      </button>
+      </button>)}
 
       <div className="flex flex-col gap-4">
         <Link to={`/product/${product.id}`} className="t-title-product w-fit">

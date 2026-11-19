@@ -395,7 +395,7 @@ function OurProducts() {
         </div>
         <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {BESTSELLERS.map((p, i) => (
-            <ProductCard key={p.id} product={p} image={p.homeImage} index={i} badge={false} />
+            <ProductCard key={p.id} product={p} image={p.homeImage} index={i} badge={false} wishlist={false} />
           ))}
         </div>
       </div>
