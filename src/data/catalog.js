@@ -93,8 +93,28 @@ export const FREE_SHIPPING_THRESHOLD = 50000
 export const SHIPPING_FLAT = 595
 export const MAX_QTY = 10
 
-/** Re-prices a cart from the catalog. Unknown ids and bad quantities are dropped. */
-export function priceCart(items) {
+// Coupon codes (case-insensitive). The server applies them through priceCart too, so the
+// browser can't invent a discount. min = minimum subtotal in cents.
+export const COUPONS = {
+  WELCOME10: { type: 'percent', value: 10, label: '10% off your order' },
+  ASTRAL20: { type: 'percent', value: 20, min: 10000, label: '20% off orders over $100' },
+  SAVE15: { type: 'amount', value: 1500, min: 7500, label: '$15 off orders over $75' },
+  FREESHIP: { type: 'shipping', label: 'Free shipping' },
+}
+
+/** Checks a coupon against a subtotal. Returns { code, label, discount, freeShipping } or { error }. */
+export function checkCoupon(raw, subtotal) {
+  const code = String(raw || '').trim().toUpperCase().slice(0, 24)
+  if (!code) return null
+  const c = COUPONS[code]
+  if (!c) return { code, error: 'That code isn’t valid.' }
+  if (c.min && subtotal < c.min) return { code, error: `This code needs a subtotal of ${formatPrice(c.min)} or more.` }
+  const discount = c.type === 'percent' ? Math.round((subtotal * c.value) / 100) : c.type === 'amount' ? Math.min(c.value, subtotal) : 0
+  return { code, label: c.label, discount, freeShipping: c.type === 'shipping' }
+}
+
+/** Re-prices a cart from the catalog (and an optional coupon). Unknown ids and bad quantities are dropped. */
+export function priceCart(items, couponCode) {
   const lines = []
   for (const item of Array.isArray(items) ? items.slice(0, 50) : []) {
     const product = CATALOG_BY_ID[item?.id]
@@ -103,8 +123,11 @@ export function priceCart(items) {
     lines.push({ product, qty: Math.min(qty, MAX_QTY) })
   }
   const subtotal = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0)
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FLAT
-  return { lines, subtotal, shipping, total: subtotal + shipping }
+  const coupon = subtotal > 0 ? checkCoupon(couponCode, subtotal) : null
+  const valid = coupon && !coupon.error ? coupon : null
+  const discount = valid?.discount || 0
+  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD || valid?.freeShipping ? 0 : SHIPPING_FLAT
+  return { lines, subtotal, discount, shipping, total: subtotal - discount + shipping, coupon }
 }
 
 export const formatPrice = (cents) =>

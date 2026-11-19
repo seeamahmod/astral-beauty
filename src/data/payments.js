@@ -5,15 +5,60 @@
 // except: offered everywhere except these countries
 // (neither = offered everywhere: the common methods)
 
+const EU_SEPA = ['DE', 'FR', 'IT', 'ES', 'NL', 'IE']
+
 export const PAYMENT_RULES = {
+  // Common
   card: {},
   googlepay: {},
   bank: {},
   applepay: { except: ['BD', 'IN'] },
   paypal: { except: ['BD'] },
+  cod: { only: ['BD', 'IN', 'AE', 'SA', 'MY'] },
+
+  // Bangladesh
   bkash: { only: ['BD'] },
   nagad: { only: ['BD'] },
-  cod: { only: ['BD', 'IN', 'AE', 'SA', 'MY'] },
+  rocket: { only: ['BD'] },
+  upay: { only: ['BD'] },
+  // India
+  upi: { only: ['IN'] },
+  paytm: { only: ['IN'] },
+  phonepe: { only: ['IN'] },
+  // United States
+  venmo: { only: ['US'] },
+  cashapp: { only: ['US'] },
+  affirm: { only: ['US', 'CA'] },
+  // Canada
+  interac: { only: ['CA'] },
+  // Australia & New Zealand
+  eftpos: { only: ['AU'] },
+  payid: { only: ['AU'] },
+  afterpay: { only: ['AU', 'NZ', 'US', 'CA'] },
+  // United Kingdom
+  clearpay: { only: ['GB'] },
+  // Europe
+  klarna: { only: ['US', 'GB', 'DE', 'SE', 'NL', 'FR', 'IT', 'ES', 'IE'] },
+  sepa: { only: EU_SEPA },
+  ideal: { only: ['NL'] },
+  cartesbancaires: { only: ['FR'] },
+  satispay: { only: ['IT'] },
+  bizum: { only: ['ES'] },
+  swish: { only: ['SE'] },
+  // Middle East
+  mada: { only: ['SA'] },
+  stcpay: { only: ['SA'] },
+  tabby: { only: ['AE', 'SA'] },
+  tamara: { only: ['AE', 'SA'] },
+  // South-East Asia
+  paynow: { only: ['SG'] },
+  grabpay: { only: ['SG', 'MY'] },
+  fpx: { only: ['MY'] },
+  tng: { only: ['MY'] },
+  // Japan
+  jcb: { only: ['JP'] },
+  paypay: { only: ['JP'] },
+  konbini: { only: ['JP'] },
 }
 
 export const PAYMENT_IDS = Object.keys(PAYMENT_RULES)

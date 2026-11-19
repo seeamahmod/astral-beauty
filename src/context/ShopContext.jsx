@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { CATALOG_BY_ID, MAX_QTY, priceCart } from '../data/catalog.js'
+import { CATALOG_BY_ID, MAX_QTY, checkCoupon, priceCart } from '../data/catalog.js'
 import { storage } from '../lib/utils.js'
 
 const ShopContext = createContext(null)
@@ -14,6 +14,7 @@ const sanitizeList = (raw) => (Array.isArray(raw) ? raw.filter((id) => CATALOG_B
 export function ShopProvider({ children }) {
   const [cart, setCart] = useState(() => sanitizeCart(storage.get('astra:cart', [])))
   const [wishlist, setWishlist] = useState(() => sanitizeList(storage.get('astra:wishlist', [])))
+  const [coupon, setCoupon] = useState(() => { const c = storage.get('astra:coupon', ''); return typeof c === 'string' ? c.slice(0, 24) : '' })
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [toasts, setToasts] = useState([])
@@ -21,6 +22,7 @@ export function ShopProvider({ children }) {
 
   useEffect(() => storage.set('astra:cart', cart), [cart])
   useEffect(() => storage.set('astra:wishlist', wishlist), [wishlist])
+  useEffect(() => storage.set('astra:coupon', coupon), [coupon])
 
   // Keep tabs in sync.
   useEffect(() => {
@@ -57,7 +59,7 @@ export function ShopProvider({ children }) {
   }, [])
 
   const removeFromCart = useCallback((id) => setCart((c) => c.filter((i) => i.id !== id)), [])
-  const clearCart = useCallback(() => setCart([]), [])
+  const clearCart = useCallback(() => { setCart([]); setCoupon('') }, [])
 
   const toggleWishlist = useCallback(
     (id) => {
@@ -70,11 +72,19 @@ export function ShopProvider({ children }) {
     [toast],
   )
 
-  const totals = useMemo(() => priceCart(cart), [cart])
+  const totals = useMemo(() => priceCart(cart, coupon), [cart, coupon])
+
+  /** Applies a coupon if it's valid for the current bag; returns the check result for the UI. */
+  const applyCoupon = useCallback((code) => {
+    const result = checkCoupon(code, priceCart(cart).subtotal)
+    if (result && !result.error) { setCoupon(result.code); toast(`Code ${result.code} applied: ${result.label}`) }
+    return result
+  }, [cart, toast])
+  const removeCoupon = useCallback(() => setCoupon(''), [])
   const count = cart.reduce((n, i) => n + i.qty, 0)
 
   const value = {
-    cart, count, totals, addToCart, setQty, removeFromCart, clearCart,
+    cart, count, totals, addToCart, setQty, removeFromCart, clearCart, coupon, applyCoupon, removeCoupon,
     wishlist, toggleWishlist, isWished: (id) => wishlist.includes(id),
     drawerOpen, setDrawerOpen, searchOpen, setSearchOpen, toasts, toast,
   }

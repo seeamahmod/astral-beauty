@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useShop } from '../context/ShopContext.jsx'
@@ -7,7 +8,7 @@ import { useDocumentTitle } from '../lib/utils.js'
 import { Breadcrumbs } from '../components/PageHero.jsx'
 import { FreeShippingMeter, QtyStepper } from '../components/Overlays.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
-import { TrashOutline24 } from '../components/icons'
+import { TrashOutline24, XmarkOutline24 } from '../components/icons'
 import { CheckoutSteps } from './Checkout.jsx'
 
 export default function Cart() {
@@ -76,13 +77,58 @@ export function OrderSummary({ totals, children, compactItems }) {
       <p className="t-title-card">Order summary</p>
       {compactItems && <div className="mt-6">{compactItems}</div>}
       <div className="my-6"><FreeShippingMeter subtotal={totals.subtotal} /></div>
-      <dl className="flex flex-col gap-2 text-[16px]">
+      <CouponBox />
+      <dl className="mt-6 flex flex-col gap-2 text-[16px]">
         <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(totals.subtotal)}</dd></div>
+        {totals.discount > 0 && (
+          <div className="flex justify-between text-success"><dt>Discount ({totals.coupon.code})</dt><dd>−{formatPrice(totals.discount)}</dd></div>
+        )}
         <div className="flex justify-between text-text-muted"><dt>Shipping</dt><dd>{totals.shipping ? formatPrice(totals.shipping) : 'Free'}</dd></div>
         <div className="flex justify-between text-text-muted"><dt>Taxes</dt><dd>Included</dd></div>
         <div className="mt-3 flex justify-between border-t border-brand-200 pt-4 text-[20px] font-medium"><dt>Total</dt><dd>{formatPrice(totals.total)}</dd></div>
       </dl>
       <div className="mt-6">{children}</div>
     </aside>
+  )
+}
+
+/** Coupon code entry: apply, show what it does, or remove it. */
+function CouponBox() {
+  const { coupon, totals, applyCoupon, removeCoupon } = useShop()
+  const [code, setCode] = useState('')
+  const [error, setError] = useState('')
+  const applied = coupon && totals.coupon && !totals.coupon.error
+
+  const submit = (e) => {
+    e.preventDefault()
+    if (!code.trim()) { setError('Enter a coupon code.'); return }
+    const r = applyCoupon(code)
+    if (r?.error) setError(r.error)
+    else { setError(''); setCode('') }
+  }
+
+  if (applied) {
+    return (
+      <div className="flex items-center justify-between gap-3 border border-dashed border-brand-300 bg-white px-4 py-3 text-[15px]">
+        <span><strong className="tracking-wide">{totals.coupon.code}</strong><span className="block text-text-muted">{totals.coupon.label}</span></span>
+        <button type="button" onClick={removeCoupon} className="grid size-9 shrink-0 place-items-center text-text-muted hover:text-brand-900" aria-label={`Remove coupon ${totals.coupon.code}`}>
+          <XmarkOutline24 className="size-4" />
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <label htmlFor="coupon" className="field-label">Coupon code</label>
+      <div className="flex">
+        <input id="coupon" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setError('') }} maxLength={24} autoComplete="off" spellCheck="false"
+          placeholder="e.g. WELCOME10" aria-invalid={!!error} aria-describedby="coupon-err" className="field h-12 border-brand-200 uppercase placeholder:normal-case" />
+        <button type="submit" className="btn-dark h-12 shrink-0 px-5 normal-case">Apply</button>
+      </div>
+      <p id="coupon-err" className="field-error" role={error ? 'alert' : undefined}>
+        {error || (coupon && totals.coupon?.error ? `${coupon}: ${totals.coupon.error}` : '')}
+      </p>
+    </form>
   )
 }

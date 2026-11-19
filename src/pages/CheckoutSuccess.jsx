@@ -138,6 +138,7 @@ export default function CheckoutSuccess() {
 
           <dl className="mt-4 ml-auto flex max-w-[300px] flex-col gap-2 border-t border-brand-100 pt-4 text-[15px]">
             <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatPrice(r.subtotal)}</dd></div>
+            {r.discount > 0 && <div className="flex justify-between text-success"><dt>Discount ({r.coupon})</dt><dd className="tabular-nums">−{formatPrice(r.discount)}</dd></div>}
             <div className="flex justify-between text-text-muted"><dt>Shipping</dt><dd className="tabular-nums">{r.shipping ? formatPrice(r.shipping) : 'Free'}</dd></div>
             <div className="flex justify-between text-text-muted"><dt>Taxes</dt><dd>Included</dd></div>
             <div className="mt-2 flex justify-between border-t border-brand-200 pt-3 text-[20px] font-medium"><dt>{cod ? 'Due on delivery' : 'Total paid'}</dt><dd className="tabular-nums">{formatPrice(r.total)}</dd></div>

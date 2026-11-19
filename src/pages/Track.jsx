@@ -6,6 +6,7 @@ import { formatPrice } from '../data/catalog.js'
 import { Breadcrumbs } from '../components/PageHero.jsx'
 import { EASE, SplitWords } from '../components/motion.jsx'
 import { Field } from './Contact.jsx'
+import { METHODS } from './Checkout.jsx'
 import { BoxRibbonOutline24, CheckOutline24, CircleInfoOutline24, TruckOutline24, MagnifierOutline24 } from '../components/icons'
 
 const STEPS = [
@@ -16,7 +17,7 @@ const STEPS = [
   ['delivered', 'Delivered'],
 ]
 const PAYMENT = { paid: 'Paid', pending: 'Awaiting payment', awaiting_verification: 'Verifying payment', pay_on_delivery: 'Pay on delivery', failed: 'Payment failed', refunded: 'Refunded' }
-const METHOD = { card: 'Credit / debit card', googlepay: 'Google Pay', applepay: 'Apple Pay', paypal: 'PayPal', bkash: 'bKash', nagad: 'Nagad', bank: 'Bank transfer', cod: 'Cash on delivery' }
+const METHOD = Object.fromEntries(METHODS.map((m) => [m.id, m.title]))
 
 const fmt = (iso) => new Date(iso).toLocaleString('en-US', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 
@@ -156,6 +157,7 @@ export default function Track() {
                 </ul>
                 <dl className="mt-6 flex flex-col gap-2 border-t border-brand-100 pt-4 text-[15px]">
                   <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(order.subtotal)}</dd></div>
+                  {order.discount > 0 && <div className="flex justify-between text-success"><dt>Discount{order.coupon ? ` (${order.coupon})` : ''}</dt><dd>−{formatPrice(order.discount)}</dd></div>}
                   <div className="flex justify-between text-text-muted"><dt>Shipping</dt><dd>{order.shipping ? formatPrice(order.shipping) : 'Free'}</dd></div>
                   <div className="mt-2 flex justify-between text-[18px] font-medium"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
                 </dl>

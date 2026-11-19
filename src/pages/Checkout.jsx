@@ -12,38 +12,77 @@ import Dropdown from '../components/Dropdown.jsx'
 import { isMethodAvailable } from '../data/payments.js'
 import {
   AmericanExpressColored32, AppleColored32, BankAccountColored32, DiscoverColored32, GooglePayColored32, LockOutline24,
-  MastercardColored32, MoneyBillOutline24, PaypalColored32, VisaColored32, ShieldLockOutline24, CircleInfoOutline24,
+  MastercardColored32, MoneyBillOutline24, PaypalColored32, VisaColored32, ShieldLockOutline24, CircleInfoOutline24, JcbColored32, EftposColored32,
 } from '../components/icons'
+import { BkashLogo, NagadLogo, WalletMark } from '../components/PaymentLogos.jsx'
 
 export const RECEIPT_KEY = 'astra:receipt'
-
-function WalletMark({ children, color }) {
-  return (
-    <span className="inline-flex h-7 items-center rounded-[4px] px-2 text-[13px] font-semibold tracking-tight text-white" style={{ backgroundColor: color }} aria-hidden="true">
-      {children}
-    </span>
-  )
-}
 
 // Demo payments: every field takes digits only, any numbers work and nothing is charged.
 // `fields`: [key, label, minDigits, maxDigits, placeholder, format?]. The first field's last 4 digits go on the receipt.
 const groups4 = (d) => d.replace(/(\d{4})(?=\d)/g, '$1 ')
 const expiry = (d) => (d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d)
+const CARD = [['number', 'Card number', 12, 19, '4242 4242 4242 4242', groups4], ['expiry', 'Expiry (MM/YY)', 4, 4, '12/28', expiry], ['cvc', 'CVC', 3, 4, '123']]
+const OTP = ['otp', 'Verification code (OTP)', 6, 6, '123456']
+/** Mobile wallets: number + PIN (+ OTP). */
+const wallet = (label, min, max, ph, pinMax = 6, otp = true) => [['number', label, min, max, ph], ['pin', 'PIN', 4, pinMax, '••••'], ...(otp ? [OTP] : [])]
+/** Buy now, pay later: mobile number + OTP. */
+const bnpl = (min = 8, max = 15, ph = '07700900123') => [['number', 'Mobile number', min, max, ph], OTP]
+/** Online banking: account number + banking PIN. */
+const banking = (label = 'Bank account number', min = 8, max = 18) => [['number', label, min, max, '0123456789'], ['pin', 'Online banking PIN', 4, 6, '••••']]
+const mark = (text, bg, fg) => <WalletMark bg={bg} fg={fg}>{text}</WalletMark>
+
+// Order matters: card first, then local methods, then the other common ones.
 export const METHODS = [
-  { id: 'card', title: 'Credit / debit card', sub: 'Visa, Mastercard, Amex, Discover', icons: [VisaColored32, MastercardColored32, AmericanExpressColored32, DiscoverColored32],
-    fields: [['number', 'Card number', 12, 19, '4242 4242 4242 4242', groups4], ['expiry', 'Expiry (MM/YY)', 4, 4, '12/28', expiry], ['cvc', 'CVC', 3, 4, '123']] },
-  { id: 'googlepay', title: 'Google Pay', sub: 'Pay with the card saved in Google Pay', icons: [GooglePayColored32],
-    fields: [['number', 'Phone number linked to Google Pay', 8, 15, '01711000000'], ['pin', 'Google Pay PIN', 4, 6, '••••']] },
-  { id: 'applepay', title: 'Apple Pay', sub: 'Pay with the card in your Apple Wallet', icons: [AppleColored32],
-    fields: [['number', 'Phone number linked to Apple Pay', 8, 15, '01711000000'], ['pin', 'Device passcode', 4, 6, '••••']] },
-  { id: 'paypal', title: 'PayPal', sub: 'PayPal balance or linked card', icons: [PaypalColored32],
-    fields: [['number', 'PayPal account number', 8, 15, '12345678'], ['pin', 'PayPal PIN', 4, 6, '••••']] },
-  { id: 'bkash', title: 'bKash', sub: 'Pay from your bKash wallet', badge: <WalletMark color="#e2136e">bKash</WalletMark>,
-    fields: [['number', 'bKash wallet number', 11, 11, '01XXXXXXXXX'], ['pin', 'bKash PIN', 4, 5, '•••••'], ['otp', 'Verification code (OTP)', 6, 6, '123456']] },
-  { id: 'nagad', title: 'Nagad', sub: 'Pay from your Nagad wallet', badge: <WalletMark color="#ec1c24">Nagad</WalletMark>,
-    fields: [['number', 'Nagad wallet number', 11, 11, '01XXXXXXXXX'], ['pin', 'Nagad PIN', 4, 4, '••••'], ['otp', 'Verification code (OTP)', 6, 6, '123456']] },
-  { id: 'bank', title: 'Bank transfer', sub: 'Pay from your bank account', icons: [BankAccountColored32],
-    fields: [['number', 'Account number', 8, 18, '0123456789'], ['routing', 'Routing / sort code', 6, 11, '021000021']] },
+  { id: 'card', title: 'Credit / debit card', sub: 'Visa, Mastercard, Amex, Discover', icons: [VisaColored32, MastercardColored32, AmericanExpressColored32, DiscoverColored32], fields: CARD },
+
+  // Bangladesh
+  { id: 'bkash', title: 'bKash', sub: 'Pay from your bKash wallet', badge: <BkashLogo />, fields: wallet('bKash wallet number', 11, 11, '01XXXXXXXXX', 5) },
+  { id: 'nagad', title: 'Nagad', sub: 'Pay from your Nagad wallet', badge: <NagadLogo />, fields: wallet('Nagad wallet number', 11, 11, '01XXXXXXXXX', 4) },
+  { id: 'rocket', title: 'Rocket', sub: 'Dutch-Bangla Bank mobile banking', badge: mark('Rocket', '#8c3494'), fields: wallet('Rocket account number', 12, 12, '01XXXXXXXXXX', 4) },
+  { id: 'upay', title: 'Upay', sub: 'Pay from your Upay wallet', badge: mark('Upay', '#0b4ea2', '#ffd200'), fields: wallet('Upay wallet number', 11, 11, '01XXXXXXXXX', 4) },
+  // India
+  { id: 'upi', title: 'UPI', sub: 'Pay from any UPI app', badge: mark('UPI', '#097939'), fields: [['number', 'Mobile number linked to UPI', 10, 10, '9876543210'], ['pin', 'UPI PIN', 4, 6, '••••']] },
+  { id: 'paytm', title: 'Paytm', sub: 'Paytm wallet or Paytm UPI', badge: mark('Paytm', '#00baf2'), fields: wallet('Paytm mobile number', 10, 10, '9876543210', 4, false) },
+  { id: 'phonepe', title: 'PhonePe', sub: 'Pay with PhonePe', badge: mark('PhonePe', '#5f259f'), fields: [['number', 'PhonePe mobile number', 10, 10, '9876543210'], ['pin', 'UPI PIN', 4, 6, '••••']] },
+  // United States & Canada
+  { id: 'venmo', title: 'Venmo', sub: 'Pay with your Venmo balance', badge: mark('Venmo', '#008cff'), fields: wallet('Venmo mobile number', 10, 10, '2025550123', 4, false) },
+  { id: 'cashapp', title: 'Cash App Pay', sub: 'Pay with Cash App', badge: mark('Cash App', '#00d632'), fields: wallet('Cash App mobile number', 10, 10, '2025550123', 4, false) },
+  { id: 'interac', title: 'Interac e-Transfer', sub: 'Pay from your Canadian bank', badge: mark('Interac', '#fdb913', '#000'), fields: banking('Mobile number for Interac', 10, 10) },
+  { id: 'affirm', title: 'Affirm', sub: 'Pay over time with Affirm', badge: mark('affirm', '#4a4af4'), fields: bnpl(10, 10, '2025550123') },
+  // Australia & New Zealand
+  { id: 'eftpos', title: 'eftpos', sub: 'Australian debit cards', icons: [EftposColored32], fields: CARD },
+  { id: 'payid', title: 'PayID', sub: 'Instant bank payment', badge: mark('PayID', '#1a1a1a'), fields: banking('PayID mobile number', 9, 10) },
+  { id: 'afterpay', title: 'Afterpay', sub: 'Pay in 4 interest-free instalments', badge: mark('afterpay', '#b2fce4', '#000'), fields: bnpl() },
+  // United Kingdom & Europe
+  { id: 'clearpay', title: 'Clearpay', sub: 'Pay in 4 interest-free instalments', badge: mark('clearpay', '#b2fce4', '#000'), fields: bnpl() },
+  { id: 'klarna', title: 'Klarna', sub: 'Pay now, later or in instalments', badge: mark('Klarna.', '#ffa8cd', '#0b051d'), fields: bnpl() },
+  { id: 'ideal', title: 'iDEAL', sub: 'Pay from your Dutch bank', badge: mark('iDEAL', '#cc0066'), fields: banking() },
+  { id: 'cartesbancaires', title: 'Cartes Bancaires', sub: 'French debit and credit cards', badge: mark('CB', '#1c4e9b'), fields: CARD },
+  { id: 'satispay', title: 'Satispay', sub: 'Pay with the Satispay app', badge: mark('Satispay', '#ef4234'), fields: wallet('Satispay mobile number', 9, 10, '3123456789', 6, false) },
+  { id: 'bizum', title: 'Bizum', sub: 'Instant payment from your Spanish bank', badge: mark('bizum', '#05c3dd'), fields: wallet('Bizum mobile number', 9, 9, '612345678', 6, false) },
+  { id: 'swish', title: 'Swish', sub: 'Pay with Swish', badge: mark('Swish', '#e94e1b'), fields: [['number', 'Swish mobile number', 9, 10, '0701234567'], ['pin', 'BankID code', 6, 6, '••••••']] },
+  { id: 'sepa', title: 'SEPA Direct Debit', sub: 'Pay from a euro bank account', badge: mark('SEPA', '#10298e'), fields: banking('Account number (IBAN digits)', 10, 24) },
+  // Middle East
+  { id: 'mada', title: 'mada', sub: 'Saudi debit cards', badge: mark('mada', '#84b740'), fields: CARD },
+  { id: 'stcpay', title: 'STC Pay', sub: 'Pay with your STC Pay wallet', badge: mark('stc pay', '#4f008c'), fields: [['number', 'STC Pay mobile number', 10, 10, '0501234567'], OTP] },
+  { id: 'tabby', title: 'Tabby', sub: 'Split into 4 interest-free payments', badge: mark('tabby', '#3bffc1', '#000'), fields: bnpl(9, 10, '0501234567') },
+  { id: 'tamara', title: 'Tamara', sub: 'Pay in 3 or 4, no interest', badge: mark('tamara', '#1d1d1b'), fields: bnpl(9, 10, '0501234567') },
+  // South-East Asia
+  { id: 'paynow', title: 'PayNow', sub: 'Instant payment from your Singapore bank', badge: mark('PayNow', '#7b1fa2'), fields: [['number', 'Mobile number linked to PayNow', 8, 8, '81234567'], OTP] },
+  { id: 'grabpay', title: 'GrabPay', sub: 'Pay with your GrabPay wallet', badge: mark('GrabPay', '#00b14f'), fields: wallet('Grab mobile number', 8, 11, '81234567', 6, false) },
+  { id: 'fpx', title: 'FPX', sub: 'Pay from your Malaysian bank', badge: mark('FPX', '#1c3f94'), fields: banking() },
+  { id: 'tng', title: 'Touch ’n Go eWallet', sub: 'Pay with your eWallet', badge: mark('TnG', '#005abb'), fields: wallet('eWallet mobile number', 10, 11, '0123456789', 6, false) },
+  // Japan
+  { id: 'jcb', title: 'JCB', sub: 'Japanese credit cards', icons: [JcbColored32], fields: CARD },
+  { id: 'paypay', title: 'PayPay', sub: 'Pay with the PayPay app', badge: mark('PayPay', '#ff0033'), fields: wallet('PayPay mobile number', 10, 11, '09012345678', 4, false) },
+  { id: 'konbini', title: 'Konbini', sub: 'Pay in cash at a convenience store', badge: mark('Konbini', '#e60012'), fields: [['number', 'Mobile number for your payment slip', 10, 11, '09012345678']] },
+
+  // Other common methods
+  { id: 'googlepay', title: 'Google Pay', sub: 'Pay with the card saved in Google Pay', icons: [GooglePayColored32], fields: [['number', 'Phone number linked to Google Pay', 8, 15, '01711000000'], ['pin', 'Google Pay PIN', 4, 6, '••••']] },
+  { id: 'applepay', title: 'Apple Pay', sub: 'Pay with the card in your Apple Wallet', icons: [AppleColored32], fields: [['number', 'Phone number linked to Apple Pay', 8, 15, '01711000000'], ['pin', 'Device passcode', 4, 6, '••••']] },
+  { id: 'paypal', title: 'PayPal', sub: 'PayPal balance or linked card', icons: [PaypalColored32], fields: [['number', 'PayPal account number', 8, 15, '12345678'], ['pin', 'PayPal PIN', 4, 6, '••••']] },
+  { id: 'bank', title: 'Bank transfer', sub: 'Pay from your bank account', icons: [BankAccountColored32], fields: [['number', 'Account number', 8, 18, '0123456789'], ['routing', 'Routing / sort code', 6, 11, '021000021']] },
   { id: 'cod', title: 'Cash on delivery', sub: 'Pay in cash when your order arrives', lineIcon: MoneyBillOutline24, fields: [] },
 ]
 const SECRET = new Set(['pin', 'cvc', 'otp'])
@@ -64,7 +103,7 @@ const focusFirstError = () => setTimeout(() => {
 
 export default function Checkout() {
   useDocumentTitle('Secure Checkout')
-  const { cart, totals, clearCart } = useShop()
+  const { cart, totals, clearCart, coupon } = useShop()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [address, setAddress] = useState(emptyAddress)
@@ -120,7 +159,7 @@ export default function Checkout() {
     setStatus({ state: 'loading', message: '' })
     const first = current.fields[0]?.[0]
     const res = await postJson('/api/order', {
-      method: current.id, email: email.trim(), items: cart, website,
+      method: current.id, email: email.trim(), items: cart, website, coupon: totals.discount > 0 || totals.coupon?.freeShipping ? coupon : '',
       address: { ...address, name: address.name.trim(), phone: address.phone.trim(), line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() },
       // Only the last four digits ever leave the browser — never full numbers, PINs, CVCs or OTPs.
       ...(first ? { last4: digits(first).slice(-4) } : {}),
@@ -132,7 +171,7 @@ export default function Checkout() {
       return
     }
     if (res.data?.errors) { setErrors(res.data.errors); focusFirstError() }
-    setStatus({ state: 'error', message: res.status === 404 ? 'Ordering is only available on the live site.' : res.data?.errors?.payment || res.data?.error || 'Please check the highlighted fields.' })
+    setStatus({ state: 'error', message: res.status === 404 ? 'Ordering is only available on the live site.' : res.data?.errors?.payment || res.data?.errors?.coupon || res.data?.error || 'Please check the highlighted fields.' })
   }
 
   const loading = status.state === 'loading'
