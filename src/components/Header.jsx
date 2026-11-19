@@ -120,6 +120,7 @@ export default function Header() {
                             <li key={c.id}><MenuLink to={`/shop?category=${c.id}`}>{c.name}</MenuLink></li>
                           ))}
                           <li className="mt-1 border-t border-brand-100 pt-1"><MenuLink to="/wishlist">Wishlist</MenuLink></li>
+                          <li><MenuLink to="/track">Track order</MenuLink></li>
                         </ul>
                       </motion.div>
                     )}
@@ -202,6 +203,7 @@ function MobileMenu({ open, onClose }) {
     ['/about', 'Company'],
     ['/blog', 'Journal'],
     ['/wishlist', 'Wishlist'],
+    ['/track', 'Track order'],
     ['/contact', 'Contact us'],
   ]
   return (

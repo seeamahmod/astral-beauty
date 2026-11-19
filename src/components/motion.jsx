@@ -30,7 +30,7 @@ export function SplitWords({ text, className, as = 'h2', delay = 0, stagger = 0.
   return (
     <Comp className={className} {...anim} transition={{ staggerChildren: stagger, delayChildren: delay }} aria-label={text}>
       {words.map((w, i) => (
-        <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+        <span key={i} aria-hidden="true" className="-mr-[0.1em] inline-block overflow-hidden pr-[0.1em] pb-[0.08em] align-bottom">
           <motion.span
             className="inline-block will-change-transform"
             variants={{ hidden: { y: '110%', rotate: 4 }, show: { y: '0%', rotate: 0, transition: { duration: 0.9, ease: EASE } } }}

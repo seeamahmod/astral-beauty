@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useShop } from '../context/ShopContext.jsx'
 import { formatPrice } from '../data/catalog.js'
-import { useDocumentTitle } from '../lib/utils.js'
+import { postJson, useDocumentTitle } from '../lib/utils.js'
 import { EASE } from '../components/motion.jsx'
 
 function readReceipt() {
@@ -26,9 +26,13 @@ export default function CheckoutSuccess() {
     // Stripe redirects back here after a successful payment; empty the bag once.
     if (['stripe', 'paypal', 'bkash', 'bank', 'cod'].includes(provider)) clearCart()
     try { sessionStorage.removeItem('astra:receipt') } catch { /* ignore */ }
-  }, [provider, clearCart])
+    // Stripe: verify the session on the server, which marks the order paid and sends the email.
+    const sessionId = params.get('session_id')
+    if (provider === 'stripe' && sessionId) postJson('/api/confirm', { provider: 'stripe', sessionId })
+  }, [provider, clearCart, params])
 
-  const orderNo = (receipt?.ref || params.get('ref') || receipt?.id || params.get('session_id') || '').slice(-12).toUpperCase()
+  const orderNo = (receipt?.ref || params.get('ref') || '').toUpperCase()
+  const trackHref = `/track?ref=${encodeURIComponent(orderNo)}${receipt?.email ? `&email=${encodeURIComponent(receipt.email)}` : ''}`
   const method = receipt?.method || provider
   const message =
     method === 'cod'
@@ -55,7 +59,8 @@ export default function CheckoutSuccess() {
           <p className="t-paragraph-sm text-text-muted">
             {message} {receipt?.email ? `A confirmation is on its way to ${receipt.email}.` : 'A confirmation email is on its way.'}
           </p>
-          {orderNo && <p className="t-caption">Order reference #{orderNo}</p>}
+          {orderNo && <p className="t-title-card tracking-wide">Order number <span className="tabular-nums">{orderNo}</span></p>}
+          {orderNo && <p className="text-[15px] text-text-muted">We’ve emailed your confirmation and receipt. Keep your order number to track your delivery.</p>}
           {receipt?.total ? <p className="t-title-card">{formatPrice(receipt.total)}</p> : null}
           {method === 'bank' && receipt?.bank && (
             <dl className="mt-4 grid gap-x-8 gap-y-2 bg-white p-6 text-left text-[15px] sm:grid-cols-2">
@@ -65,8 +70,8 @@ export default function CheckoutSuccess() {
           )}
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-10 flex flex-wrap justify-center gap-3">
-          <Link to="/shop" className="btn-dark">Continue shopping</Link>
-          <Link to="/blog" className="btn-outline">Read the journal</Link>
+          {orderNo && <Link to={trackHref} className="btn-dark">Track your order</Link>}
+          <Link to="/shop" className={orderNo ? 'btn-outline' : 'btn-dark'}>Continue shopping</Link>
         </motion.div>
       </div>
     </section>

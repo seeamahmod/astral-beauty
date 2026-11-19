@@ -20,6 +20,7 @@ const Wishlist = lazy(() => import('./pages/Wishlist.jsx'))
 const Faq = lazy(() => import('./pages/Faq.jsx'))
 const Legal = lazy(() => import('./pages/Legal.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
+const Track = lazy(() => import('./pages/Track.jsx'))
 
 function ScrollProgress() {
   const { scrollYProgress } = useScroll()
@@ -67,6 +68,7 @@ export default function App() {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/checkout/success" element={<CheckoutSuccess />} />
               <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/track" element={<Track />} />
               <Route path="/faq" element={<Faq />} />
               <Route path="/privacy" element={<Legal page="privacy" />} />
               <Route path="/terms" element={<Legal page="terms" />} />

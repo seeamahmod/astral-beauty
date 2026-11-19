@@ -1,12 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { postJson, EMAIL_RE } from '../lib/utils.js'
 import { Parallax, Reveal, EASE } from './motion.jsx'
 import { FacebookGlyph32, InstagramGlyph32, LocationOutline24, XTwitterGlyph32, YoutubeGlyph32, CheckOutline24 } from './icons'
-import insta1 from '../assets/home/insta-1.webp'
-import insta2 from '../assets/home/insta-2.webp'
-import insta3 from '../assets/home/insta-3.webp'
 import store from '../assets/home/footer-store.webp'
 
 const SOCIAL = [
@@ -24,6 +21,7 @@ const PAGES = [
   ['/contact', 'Contact us'],
 ]
 const HELP = [
+  ['/track', 'Track order'],
   ['/faq', 'FAQ'],
   ['/privacy', 'Privacy policy'],
   ['/shipping', 'Shipping & returns'],
@@ -155,31 +153,55 @@ function Newsletter() {
   )
 }
 
+const INSTA = Object.values(import.meta.glob('../assets/home/insta-*.webp', { eager: true, import: 'default' }))
+
 function InstagramBand() {
-  const tiles = [insta1, insta2, insta3]
+  const ref = useRef(null)
+  const trackRef = useRef(null)
+  const [dist, setDist] = useState(0)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const raw = useTransform(scrollYProgress, [0, 1], [0, -dist])
+  const x = useSpring(raw, { stiffness: 120, damping: 30, mass: 0.4 })
+
+  // How far the track must travel so the last photo ends flush with the right edge.
+  useEffect(() => {
+    const measure = () => {
+      const track = trackRef.current
+      if (!track) return
+      setDist(Math.max(0, track.scrollWidth - track.parentElement.clientWidth))
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+
   return (
-    <section aria-label="Follow us on Instagram" className="grid grid-cols-2 md:grid-cols-4">
-      <div
-        className="group col-span-2 flex aspect-[2/1] flex-col items-center justify-center gap-4 bg-surface-50 px-5 text-center md:col-span-1 md:aspect-auto md:min-h-[446px]"
-      >
+    <section ref={ref} aria-label="Follow us on Instagram" className="relative flex flex-col overflow-hidden bg-surface-50 md:flex-row">
+      <div className="z-10 flex shrink-0 flex-col items-center justify-center gap-4 bg-surface-50 px-5 py-14 text-center md:min-h-[446px] md:w-[360px] md:py-0">
         <span className="text-[32px] leading-none font-medium tracking-[-0.2px] md:text-headline-sm">Follow us on<br />Instagram</span>
-        <InstagramGlyph32 className="size-7 transition-transform duration-500 group-hover:rotate-12" />
+        <InstagramGlyph32 className="size-7" />
       </div>
-      {tiles.map((src, i) => (
-        <motion.div
-          key={i}
-          className={`group relative aspect-[360/446] overflow-hidden ${i === 2 ? 'col-span-2 aspect-[2/1] md:col-span-1 md:aspect-[360/446]' : ''}`}
-          initial={{ opacity: 0, scale: 1.08 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 1.1, ease: EASE, delay: i * 0.12 }}
-        >
-          <img src={src} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110" />
-          <span className="absolute inset-0 grid place-items-center bg-brand-900/40 text-white opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-            <InstagramGlyph32 className="size-8" />
-          </span>
+      <div className="min-w-0 flex-1 overflow-hidden">
+        <motion.div ref={trackRef} style={{ x }} className="flex w-max">
+          {INSTA.map((src, i) => (
+            <div key={i} className="group relative h-[300px] w-[240px] shrink-0 overflow-hidden sm:h-[380px] sm:w-[306px] md:h-[446px] md:w-[360px]">
+              <motion.img
+                src={src}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110"
+                initial={{ opacity: 0, scale: 1.08 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 1.1, ease: EASE, delay: Math.min(i, 3) * 0.1 }}
+              />
+              <span className="absolute inset-0 grid place-items-center bg-brand-900/40 text-white opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+                <InstagramGlyph32 className="size-8" />
+              </span>
+            </div>
+          ))}
         </motion.div>
-      ))}
+      </div>
     </section>
   )
 }

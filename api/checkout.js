@@ -2,7 +2,8 @@
 // Prices always come from the server-side catalog; the browser only sends ids + quantities.
 // Card data never touches this site: customers pay on Stripe's PCI-DSS hosted page.
 import Stripe from 'stripe'
-import { guard, send, clean, EMAIL_RE, siteOrigin } from './_lib.js'
+import { guard, send, clean, EMAIL_RE, siteOrigin, orderRef } from './_lib.js'
+import { saveOrder, lineItems } from './_orders.js'
 import { priceCart } from '../src/data/catalog.js'
 
 const COUNTRIES = ['US', 'CA', 'GB', 'IE', 'FR', 'DE', 'ES', 'IT', 'NL', 'SE', 'DK', 'NO', 'CH', 'AU', 'NZ', 'AE', 'SG', 'JP', 'IN', 'BD']
@@ -16,11 +17,15 @@ export default async function handler(req, res) {
     return send(res, 503, { ok: false, code: 'stripe_not_configured', error: 'Card payments are being set up. Please use PayPal for now.' })
   }
 
-  const { lines, shipping } = priceCart(body.items)
+  const { lines, subtotal, shipping, total } = priceCart(body.items)
   if (!lines.length) return send(res, 422, { ok: false, error: 'Your bag is empty.' })
   const origin = siteOrigin(req)
   if (!origin) return send(res, 400, { ok: false, error: 'Invalid request' })
-  const email = clean(body.email, 254)
+  const email = clean(body.email, 254).toLowerCase()
+  if (!EMAIL_RE.test(email)) return send(res, 422, { ok: false, error: 'Please enter a valid email address.' })
+  const ref = orderRef()
+  const METHODS = { card: 'card', googlepay: 'googlepay', applepay: 'applepay' }
+  const method = METHODS[clean(body.method, 12)] || 'card'
 
   try {
     const stripe = new Stripe(key)
@@ -48,11 +53,17 @@ export default async function handler(req, res) {
           },
         },
       ],
-      ...(EMAIL_RE.test(email) ? { customer_email: email } : {}),
-      success_url: `${origin}/checkout/success?provider=stripe&session_id={CHECKOUT_SESSION_ID}`,
+      customer_email: email,
+      client_reference_id: ref,
+      metadata: { ref },
+      success_url: `${origin}/checkout/success?provider=stripe&ref=${ref}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/checkout?cancelled=1`,
     })
-    return send(res, 200, { ok: true, url: session.url })
+    await saveOrder({
+      ref, email, customer: { email }, method, status: 'pending_payment', payment_status: 'pending',
+      provider_ref: `stripe:${session.id}`, items: lineItems(lines), subtotal, shipping, total, currency: 'USD',
+    })
+    return send(res, 200, { ok: true, url: session.url, ref })
   } catch {
     return send(res, 502, { ok: false, error: 'We could not start the payment. Please try again.' })
   }

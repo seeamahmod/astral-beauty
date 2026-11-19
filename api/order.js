@@ -2,7 +2,9 @@
 // bank transfer, manual bKash "Send Money" (with transaction ID) or cash on delivery.
 // Prices are re-calculated from the server catalog; the order is forwarded to
 // CONTACT_WEBHOOK_URL so the team can verify payment and fulfil it.
-import { guard, send, clean, EMAIL_RE, NAME_RE, forward, orderRef, usdToBdt } from './_lib.js'
+import { guard, send, clean, EMAIL_RE, NAME_RE, forward, orderRef, usdToBdt, siteOrigin } from './_lib.js'
+import { saveOrder, lineItems } from './_orders.js'
+import { sendOrderEmail } from './_email.js'
 import { priceCart } from '../src/data/catalog.js'
 
 const METHODS = new Set(['bank', 'bkash', 'cod'])
@@ -51,20 +53,27 @@ export default async function handler(req, res) {
   }
   if (Object.keys(errors).length) return send(res, 422, { ok: false, errors })
 
-  const ref = orderRef()
-  await forward({
-    type: 'order',
-    ref,
+  const order = {
+    ref: orderRef(),
+    email: customer.email,
+    customer: { ...customer, ...(bkash ? { bkash } : {}) },
     method,
-    status: method === 'cod' ? 'pay_on_delivery' : 'awaiting_payment_verification',
-    customer,
-    bkash,
-    items: lines.map(({ product, qty }) => ({ id: product.id, name: product.name, qty, unit: product.price })),
+    status: 'placed',
+    payment_status: method === 'cod' ? 'pay_on_delivery' : method === 'bkash' ? 'awaiting_verification' : 'pending',
+    provider_ref: bkash ? `bkash-manual:${bkash.trxId}` : null,
+    items: lineItems(lines),
     subtotal,
     shipping,
     total,
     currency: 'USD',
-    at: new Date().toISOString(),
-  })
-  return send(res, 200, { ok: true, ref, total, amountBdt: bkash?.amountBdt })
+    created_at: new Date().toISOString(),
+  }
+  try {
+    const saved = await saveOrder(order)
+    if (saved?.existing) return send(res, 409, { ok: false, error: 'This bKash transaction ID has already been used for an order.' })
+  } catch {
+    return send(res, 502, { ok: false, error: 'We could not save your order. Please try again.' })
+  }
+  await Promise.all([forward({ type: 'order', ...order }), sendOrderEmail(order, siteOrigin(req))])
+  return send(res, 200, { ok: true, ref: order.ref, total, amountBdt: bkash?.amountBdt })
 }

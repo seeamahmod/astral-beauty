@@ -5,6 +5,8 @@
 // (and BKASH_BASE_URL for production; defaults to the bKash sandbox).
 import { guard, send, bkashConfigured, siteOrigin, orderRef, usdToBdt, forward } from './_lib.js'
 import { priceCart } from '../src/data/catalog.js'
+import { saveOrder, updateOrder, lineItems, readCustomer } from './_orders.js'
+import { sendOrderEmail } from './_email.js'
 
 const BASE = (process.env.BKASH_BASE_URL || 'https://tokenized.sandbox.bka.sh/v1.2.0-beta').replace(/\/$/, '')
 
@@ -44,7 +46,11 @@ export default async function handler(req, res) {
       const r = await fetch(`${BASE}/tokenized/checkout/execute`, { method: 'POST', headers: authHeaders(token), body: JSON.stringify({ paymentID }), signal: AbortSignal.timeout(15000) })
       const data = await r.json()
       if (data.transactionStatus !== 'Completed') return redirect(res, `${origin}/checkout?failed=bkash`)
-      await forward({ type: 'order', method: 'bkash-online', status: 'paid', ref: data.merchantInvoiceNumber, trxID: data.trxID, amountBdt: data.amount, at: new Date().toISOString() })
+      const ref = data.merchantInvoiceNumber
+      let order = null
+      try { order = await updateOrder(ref, { status: 'placed', paymentStatus: 'paid', note: `bKash trxID ${data.trxID}` }) } catch { /* order store unavailable */ }
+      if (order) await sendOrderEmail(order, origin)
+      await forward({ type: 'order', method: 'bkash-online', status: 'paid', ref, trxID: data.trxID, amountBdt: data.amount, at: new Date().toISOString() })
       return redirect(res, `${origin}/checkout/success?provider=bkash&ref=${encodeURIComponent(data.merchantInvoiceNumber || '')}`)
     } catch {
       return redirect(res, `${origin}/checkout?failed=bkash`)
@@ -53,8 +59,10 @@ export default async function handler(req, res) {
 
   const body = await guard(req, res, { limit: 10, name: 'bkash' })
   if (!body) return
-  const { lines, total } = priceCart(body.items)
+  const { lines, subtotal, shipping, total } = priceCart(body.items)
   if (!lines.length) return send(res, 422, { ok: false, error: 'Your bag is empty.' })
+  const { customer, errors } = readCustomer(body)
+  if (Object.keys(errors).length) return send(res, 422, { ok: false, errors })
   const origin = siteOrigin(req)
   if (!origin) return send(res, 400, { ok: false, error: 'Invalid request' })
   try {
@@ -76,7 +84,11 @@ export default async function handler(req, res) {
     })
     const data = await r.json()
     if (!data.bkashURL || !/^https:\/\/([a-z0-9-]+\.)*(bka\.sh|bkash\.com)\//i.test(data.bkashURL)) throw new Error('create failed')
-    return send(res, 200, { ok: true, url: data.bkashURL })
+    await saveOrder({
+      ref, email: customer.email, customer, method: 'bkash', status: 'pending_payment', payment_status: 'pending',
+      provider_ref: `bkash:${data.paymentID}`, items: lineItems(lines), subtotal, shipping, total, currency: 'USD',
+    })
+    return send(res, 200, { ok: true, url: data.bkashURL, ref })
   } catch {
     return send(res, 502, { ok: false, error: 'We could not start the bKash payment. Please try again.' })
   }

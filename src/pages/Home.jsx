@@ -246,12 +246,12 @@ function Hero() {
 
 function ScrollFillText({ dark, soft }) {
   const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 45%'] })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 60%'] })
   const words = [...dark.split(' ').map((w) => [w, true]), ...soft.split(' ').map((w) => [w, false])]
   return (
     <p ref={ref} className="t-subtitle w-full max-w-[648px] text-ink-900">
-      {words.map(([w, isDark], i) => (
-        <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} dark={isDark}>
+      {words.map(([w], i) => (
+        <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
           {w}
         </Word>
       ))}
@@ -259,8 +259,8 @@ function ScrollFillText({ dark, soft }) {
   )
 }
 
-function Word({ children, progress, range, dark }) {
-  const opacity = useTransform(progress, range, [0.15, dark ? 1 : 0.5])
+function Word({ children, progress, range }) {
+  const opacity = useTransform(progress, range, [0.15, 1]) // every word fills to full ink as you scroll
   return (
     <>
       <motion.span style={{ opacity }}>{children}</motion.span>{' '}

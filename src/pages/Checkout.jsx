@@ -103,7 +103,8 @@ export default function Checkout() {
 
   const current = METHODS.find((m) => m.id === method)
   const emailValid = EMAIL_RE.test(email.trim())
-  const needsAddress = current.via === 'order' || (method === 'bkash' && config?.bkash === 'manual')
+  const bkashOnline = method === 'bkash' && config?.bkash === 'api'
+  const needsAddress = current.via === 'order' || (method === 'bkash' && Boolean(config?.bkash))
   const bdt = config ? ((totals.total / 100) * (config.bkashRate || 122)).toFixed(2) : null
 
   const checkEmail = () => {
@@ -119,7 +120,7 @@ export default function Checkout() {
     if (address.line1.trim().length < 4) e.line1 = 'Please enter your street address.'
     if (address.city.trim().length < 2) e.city = 'Please enter your city.'
     if (!address.country) e.country = 'Please choose your country.'
-    if (method === 'bkash') {
+    if (method === 'bkash' && !bkashOnline) {
       if (!BD_MOBILE_RE.test(bkashForm.bkashNumber.replace(/[\s-]/g, ''))) e.bkashNumber = 'Enter the bKash number you paid from (01XXXXXXXXX).'
       if (!/^[A-Za-z0-9]{8,12}$/.test(bkashForm.trxId.trim())) e.trxId = 'Enter the transaction ID from your bKash SMS.'
     }
@@ -134,7 +135,7 @@ export default function Checkout() {
     setStatus({ state: 'loading', message: '' })
     const res = await postJson('/api/checkout', { email: email.trim(), items: cart, method })
     if (res.ok && typeof res.data.url === 'string' && res.data.url.startsWith('https://checkout.stripe.com/')) {
-      saveReceipt({ provider: current.title, email: email.trim(), total: totals.total, items: cart })
+      saveReceipt({ provider: current.title, ref: res.data.ref, email: email.trim(), total: totals.total, items: cart })
       window.location.assign(res.data.url)
       return
     }
@@ -145,15 +146,18 @@ export default function Checkout() {
   }
 
   async function payWithBkashOnline() {
-    if (!checkEmail()) return
+    const okEmail = checkEmail()
+    const okAddr = validateAddress()
+    if (!okEmail || !okAddr) return
     setStatus({ state: 'loading', message: '' })
-    const res = await postJson('/api/bkash', { email: email.trim(), items: cart })
+    const res = await postJson('/api/bkash', { email: email.trim(), items: cart, address: { ...address, name: address.name.trim(), phone: address.phone.trim(), line1: address.line1.trim(), city: address.city.trim(), postal: address.postal.trim() } })
     if (res.ok && typeof res.data.url === 'string' && /^https:\/\/([a-z0-9-]+\.)*(bka\.sh|bkash\.com)\//i.test(res.data.url)) {
-      saveReceipt({ provider: 'bKash', email: email.trim(), total: totals.total, items: cart })
+      saveReceipt({ provider: 'bKash', ref: res.data.ref, email: email.trim(), total: totals.total, items: cart })
       window.location.assign(res.data.url)
       return
     }
-    unavailable(res.data?.error || 'We could not start the bKash payment. Please try again.')
+    if (res.data?.errors) setErrors(res.data.errors)
+    unavailable(res.data?.error || 'Please check the highlighted fields.')
   }
 
   async function placeOrder() {
@@ -257,9 +261,6 @@ export default function Checkout() {
                   {method === 'bkash' && config?.bkash === 'api' && (
                     <>
                       <p className="t-body-md text-text-muted">You’ll be taken to bKash to approve <strong className="text-brand-900">৳{bdt}</strong> with your bKash PIN and OTP.</p>
-                      <button type="button" className="btn w-full bg-[#e2136e] text-[17px] font-medium text-white hover:bg-[#c10f5d]" onClick={payWithBkashOnline} disabled={loading}>
-                        {loading ? 'Connecting to bKash…' : `Pay ৳${bdt} with bKash`}
-                      </button>
                     </>
                   )}
                   {method === 'bkash' && config?.bkash === 'manual' && (
@@ -285,10 +286,10 @@ export default function Checkout() {
                     <p className="flex items-start gap-3 t-body-md text-text-muted"><MoneyBillOutline24 className="mt-0.5 size-6 shrink-0 text-brand-900" strokeWidth={1.5} /> Pay {formatPrice(totals.total)} in cash to the courier when your order arrives. Please keep the exact amount ready.</p>
                   )}
 
-                  {needsAddress && (method !== 'bkash' || config?.bkash === 'manual') && (
+                  {needsAddress && (
                     <div className="grid gap-4 sm:grid-cols-2">
                       <p className="t-title-product sm:col-span-2">Delivery details</p>
-                      {method === 'bkash' && (
+                      {method === 'bkash' && !bkashOnline && (
                         <>
                           <Input id="bk-num" label="Your bKash number" error={errors.bkashNumber} value={bkashForm.bkashNumber} onChange={(e) => setBkashForm((f) => ({ ...f, bkashNumber: e.target.value }))} inputMode="tel" maxLength={16} placeholder="01XXXXXXXXX" />
                           <Input id="bk-trx" label="Transaction ID" error={errors.trxId} value={bkashForm.trxId} onChange={(e) => setBkashForm((f) => ({ ...f, trxId: e.target.value.toUpperCase() }))} maxLength={12} placeholder="e.g. 9BG4R7KQ2D" autoComplete="off" />
@@ -306,9 +307,15 @@ export default function Checkout() {
                         </select>
                       </div>
                       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                      {bkashOnline ? (
+                        <button type="button" className="btn w-full bg-[#e2136e] text-[17px] font-medium text-white hover:bg-[#c10f5d] sm:col-span-2" onClick={payWithBkashOnline} disabled={loading}>
+                          {loading ? 'Connecting to bKash…' : `Pay ৳${bdt} with bKash`}
+                        </button>
+                      ) : (
                       <button type="button" className="btn-dark w-full sm:col-span-2" onClick={placeOrder} disabled={loading}>
                         {loading ? 'Placing order…' : method === 'cod' ? `Place order · Pay ${formatPrice(totals.total)} on delivery` : `Place order · ${formatPrice(totals.total)}`}
                       </button>
+                      )}
                     </div>
                   )}
                 </motion.div>
@@ -418,7 +425,8 @@ function PayPalButtons({ email, onBeforePay, emailValid }) {
           onApprove: async (_data, actions) => {
             const order = await actions.order.capture()
             const { total } = priceCart(cartRef.current)
-            saveReceipt({ provider: 'PayPal', id: order?.id, email: emailRef.current.trim(), total, items: cartRef.current })
+            const conf = await postJson('/api/confirm', { provider: 'paypal', orderId: order?.id, email: emailRef.current.trim(), items: cartRef.current, shipping: order?.purchase_units?.[0]?.shipping })
+            saveReceipt({ provider: 'PayPal', ref: conf.data?.ref, id: order?.id, email: emailRef.current.trim(), total, items: cartRef.current })
             clearCart()
             navigate(`/checkout/success?provider=paypal`)
           },
