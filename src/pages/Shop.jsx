@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
 import { PRODUCTS, CATEGORIES } from '../data/products.js'
@@ -7,9 +7,11 @@ import ProductCard from '../components/ProductCard.jsx'
 import Dropdown from '../components/Dropdown.jsx'
 import { BannerHero } from '../components/PageHero.jsx'
 import { EASE, ParallaxImage, Reveal, SplitWords } from '../components/motion.jsx'
-import { MagnifierOutline24, XmarkOutline24 } from '../components/icons'
+import { ArrowLeftOutline24, ArrowRightOutline24, MagnifierOutline24, XmarkOutline24 } from '../components/icons'
 import heroImg from '../assets/inner/shop-hero.webp'
 import ritualImg from '../assets/inner/shop-ritual.webp'
+
+const PAGE_SIZE = 12
 
 const SORTS = {
   featured: ['Featured', (a, b) => Number(!!b.bestseller) - Number(!!a.bestseller)],
@@ -27,11 +29,13 @@ export default function Shop() {
   const catName = CATEGORIES.find((c) => c.id === category)?.name
   useDocumentTitle(catName ? `Shop ${catName}` : 'Shop all products')
 
+  const gridRef = useRef(null)
   const update = (key, value) => {
     const next = new URLSearchParams(params)
-    if (!value || value === 'all' || (key === 'sort' && value === 'featured')) next.delete(key)
+    if (!value || value === 'all' || (key === 'sort' && value === 'featured') || (key === 'page' && value === 1)) next.delete(key)
     else next.set(key, value)
-    setParams(next, { replace: true, preventScrollReset: true })
+    if (key !== 'page') next.delete('page') // new filter, sort or search starts again on page 1
+    setParams(next, { replace: key !== 'page', preventScrollReset: true })
   }
 
   const list = useMemo(() => {
@@ -41,8 +45,15 @@ export default function Shop() {
       .sort(SORTS[sort][1])
   }, [category, sort, q])
 
-  const first = list.slice(0, 6)
-  const rest = list.slice(6)
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE))
+  const page = Math.min(pages, Math.max(1, Number.parseInt(params.get('page'), 10) || 1))
+  const start = (page - 1) * PAGE_SIZE
+  const items = list.slice(start, start + PAGE_SIZE)
+  const goTo = (n) => {
+    update('page', n)
+    const top = gridRef.current?.getBoundingClientRect().top
+    if (top !== undefined) window.scrollTo({ top: window.scrollY + top - 180, behavior: 'smooth' })
+  }
 
   return (
     <>
@@ -109,8 +120,8 @@ export default function Shop() {
           </div>
           </div>
 
-          <p className="mt-6 mb-8 text-[15px] text-text-muted" aria-live="polite">
-            Showing {list.length} product{list.length === 1 ? '' : 's'}{q ? ` for “${q}”` : ''}
+          <p ref={gridRef} className="mt-6 mb-8 text-[15px] text-text-muted" aria-live="polite">
+            {list.length > PAGE_SIZE ? `Showing ${items.length === 1 ? start + 1 : `${start + 1}–${start + items.length}`} of ${list.length} products` : `Showing ${list.length} product${list.length === 1 ? '' : 's'}`}{q ? ` for “${q}”` : ''}
           </p>
 
           {list.length === 0 ? (
@@ -120,25 +131,22 @@ export default function Shop() {
               <button type="button" className="btn-soft" onClick={() => setParams({}, { replace: true })}>Reset filters</button>
             </div>
           ) : (
-            <Grid items={first} />
+            <>
+              <Grid items={items} pageKey={`${category}-${sort}-${q}-${page}`} />
+              {pages > 1 && <Pagination page={page} pages={pages} onChange={goTo} />}
+            </>
           )}
         </div>
       </section>
 
       {list.length > 0 && <RitualBanner />}
-
-      {rest.length > 0 && (
-        <section className="bg-surface-50 section-y">
-          <div className="container-site"><Grid items={rest} /></div>
-        </section>
-      )}
     </>
   )
 }
 
-function Grid({ items }) {
+function Grid({ items, pageKey }) {
   return (
-    <motion.div layout className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    <motion.div key={pageKey} layout className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       <AnimatePresence mode="popLayout">
         {items.map((p, i) => (
           <motion.div key={p.id} layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.5, ease: EASE }}>
@@ -147,6 +155,42 @@ function Grid({ items }) {
         ))}
       </AnimatePresence>
     </motion.div>
+  )
+}
+
+/** 1 … 4 5 [6] 7 8 … 10 — compact page list with previous/next. */
+function pageList(page, pages) {
+  const set = new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages))
+  const sorted = [...set].sort((a, b) => a - b)
+  const out = []
+  sorted.forEach((n, i) => {
+    if (i && n - sorted[i - 1] > 1) out.push(n - sorted[i - 1] === 2 ? n - 1 : `gap-${n}`)
+    out.push(n)
+  })
+  return out
+}
+
+function Pagination({ page, pages, onChange }) {
+  const btn = 'grid h-11 min-w-11 place-items-center px-3 text-[15px] font-medium transition-colors'
+  return (
+    <nav aria-label="Product pages" className="mt-16 flex flex-wrap items-center justify-center gap-2">
+      <button type="button" className={`${btn} gap-2 border border-brand-200 hover:bg-brand-100 disabled:pointer-events-none disabled:opacity-40 sm:flex`} onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="Previous page">
+        <ArrowLeftOutline24 className="size-4" strokeWidth={1.5} /><span className="hidden sm:inline">Previous</span>
+      </button>
+      {pageList(page, pages).map((n) =>
+        typeof n === 'string' ? (
+          <span key={n} className="grid h-11 w-6 place-items-center text-text-muted" aria-hidden="true">…</span>
+        ) : (
+          <button key={n} type="button" onClick={() => onChange(n)} aria-current={n === page ? 'page' : undefined} aria-label={`Page ${n}`}
+            className={`${btn} ${n === page ? 'bg-brand-900 text-white' : 'hover:bg-brand-100'}`}>
+            {n}
+          </button>
+        ),
+      )}
+      <button type="button" className={`${btn} gap-2 border border-brand-200 hover:bg-brand-100 disabled:pointer-events-none disabled:opacity-40 sm:flex`} onClick={() => onChange(page + 1)} disabled={page === pages} aria-label="Next page">
+        <span className="hidden sm:inline">Next</span><ArrowRightOutline24 className="size-4" strokeWidth={1.5} />
+      </button>
+    </nav>
   )
 }
 

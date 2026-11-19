@@ -26,7 +26,8 @@ function ProductView({ product }) {
   const [qty, setQty] = useState(1)
   const [zoom, setZoom] = useState({ on: false, x: 50, y: 50 })
   const [active, setActive] = useState(0)
-  const go = (d) => setActive((a) => (a + d + product.gallery.length) % product.gallery.length)
+  const many = product.gallery.length > 1
+  const go = (d) => many && setActive((a) => (a + d + product.gallery.length) % product.gallery.length)
   const wished = isWished(product.id)
   const cat = CATEGORIES.find((c) => c.id === product.category)
   const related = PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3)
@@ -57,7 +58,7 @@ function ProductView({ product }) {
                 onPointerLeave={() => setZoom((z) => ({ ...z, on: false }))}
                 onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
                 tabIndex={0}
-                aria-label={`${product.name} photo ${active + 1} of ${product.gallery.length}`}
+                aria-label={many ? `${product.name} photo ${active + 1} of ${product.gallery.length}` : product.name}
                 initial={{ clipPath: 'inset(0 0 100% 0)' }}
                 animate={{ clipPath: 'inset(0 0 0% 0)' }}
                 transition={{ duration: 1.2, ease: EASE }}
@@ -68,7 +69,7 @@ function ProductView({ product }) {
                     src={product.gallery[active]}
                     alt={`${product.name}, photo ${active + 1}`}
                     fetchPriority={active === 0 ? 'high' : undefined}
-                    drag="x"
+                    drag={many ? 'x' : false}
                     dragConstraints={{ left: 0, right: 0 }}
                     dragElastic={0.2}
                     onDragEnd={(_e, info) => { if (info.offset.x < -60) go(1); else if (info.offset.x > 60) go(-1) }}
@@ -81,12 +82,12 @@ function ProductView({ product }) {
                   />
                 </AnimatePresence>
                 {product.bestseller && <span className="absolute top-5 left-5 z-10 bg-white/90 px-3 py-1.5 t-caption">Bestseller</span>}
-                <div className="absolute right-4 bottom-4 z-10 flex gap-2">
+                {many && <div className="absolute right-4 bottom-4 z-10 flex gap-2">
                   <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="grid size-11 place-items-center rounded-pill bg-white/90 transition-colors hover:bg-white"><ArrowLeftOutline24 className="size-5" strokeWidth={1.5} /></button>
                   <button type="button" onClick={() => go(1)} aria-label="Next photo" className="grid size-11 place-items-center rounded-pill bg-white/90 transition-colors hover:bg-white"><ArrowRightOutline24 className="size-5" strokeWidth={1.5} /></button>
-                </div>
+                </div>}
               </motion.div>
-              <div className="grid grid-cols-4 gap-3" role="tablist" aria-label="Product photos">
+              {many && <div className="grid grid-cols-4 gap-3" role="tablist" aria-label="Product photos">
                 {product.gallery.map((src, i) => (
                   <button
                     key={src}
@@ -100,7 +101,7 @@ function ProductView({ product }) {
                     <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
 
             <div className="flex flex-col gap-6">

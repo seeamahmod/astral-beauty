@@ -2,6 +2,8 @@
 // Prices are in US cents. The checkout API always re-prices from this file, so the
 // browser can never change what a customer is charged.
 
+import { MORE_PRODUCTS } from './catalog-more.js'
+
 export const CATEGORIES = [
   { id: 'makeup', name: 'Makeup' },
   { id: 'skincare', name: 'Skincare' },
@@ -82,6 +84,7 @@ export const CATALOG = [
     tagline: 'A milky cleanser that removes makeup gently.',
     description: 'A pH-balanced cream cleanser that melts away makeup and SPF without stripping. Oat and glycerin leave skin soft and comfortable.',
     ingredients: 'Colloidal oat, glycerin, coconut-derived cleansers.' },
+  ...MORE_PRODUCTS,
 ]
 
 export const CATALOG_BY_ID = Object.fromEntries(CATALOG.map((p) => [p.id, p]))
