@@ -10,10 +10,10 @@ import insta3 from '../assets/home/insta-3.webp'
 import store from '../assets/home/footer-store.webp'
 
 const SOCIAL = [
-  ['Instagram', 'https://www.instagram.com/', InstagramGlyph32],
-  ['Facebook', 'https://www.facebook.com/', FacebookGlyph32],
-  ['X (Twitter)', 'https://x.com/', XTwitterGlyph32],
-  ['YouTube', 'https://www.youtube.com/', YoutubeGlyph32],
+  ['Instagram', InstagramGlyph32],
+  ['Facebook', FacebookGlyph32],
+  ['X (Twitter)', XTwitterGlyph32],
+  ['YouTube', YoutubeGlyph32],
 ]
 
 const PAGES = [
@@ -44,15 +44,10 @@ export default function Footer() {
                   <img src={store} alt="The Astrá flagship store" loading="lazy" className="h-full w-full object-cover" />
                 </Parallax>
               </div>
-              <a
-                href="https://maps.google.com/?q=214+Mercer+Street+New+York"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white"
-              >
+              <p className="flex items-center gap-1.5 text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white">
                 <LocationOutline24 strokeWidth={1.5} />
-                <span className="link-underline">Visit Our Store</span>
-              </a>
+                <span>Visit Our Store</span>
+              </p>
             </Reveal>
 
             <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
@@ -60,8 +55,8 @@ export default function Footer() {
               <FooterCol title="Help" items={HELP} />
               <div className="col-span-2 flex flex-col gap-6 sm:col-span-1">
                 <p className="text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white">Contact</p>
-                <a href="tel:+15033382573" className="t-body-md leading-none text-on-dark-muted transition-colors hover:text-white">(503) 338-2573</a>
-                <a href="mailto:hello@astrabeauty.com" className="t-body-md leading-snug [overflow-wrap:anywhere] text-on-dark-muted transition-colors hover:text-white">hello@astrabeauty.com</a>
+                <p className="t-body-md leading-none text-on-dark-muted">(503) 338-2573</p>
+                <p className="t-body-md leading-snug [overflow-wrap:anywhere] text-on-dark-muted">hello@astrabeauty.com</p>
               </div>
             </div>
           </div>
@@ -69,17 +64,13 @@ export default function Footer() {
           <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="t-body-md leading-none font-medium text-on-dark-muted">Designed by SeeamAhmod</p>
             <ul className="flex gap-2">
-              {SOCIAL.map(([label, href, Icon]) => (
+              {SOCIAL.map(([label, Icon]) => (
                 <li key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
+                  <span role="img" aria-label={label}
                     className="grid size-10 place-items-center rounded-social bg-brand-700 text-white transition-transform duration-300 hover:-translate-y-1 hover:bg-brand-300 hover:text-brand-900"
                   >
                     <Icon className="size-[18px]" />
-                  </a>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -168,22 +159,15 @@ function InstagramBand() {
   const tiles = [insta1, insta2, insta3]
   return (
     <section aria-label="Follow us on Instagram" className="grid grid-cols-2 md:grid-cols-4">
-      <a
-        href="https://www.instagram.com/"
-        target="_blank"
-        rel="noopener noreferrer"
+      <div
         className="group col-span-2 flex aspect-[2/1] flex-col items-center justify-center gap-4 bg-surface-50 px-5 text-center md:col-span-1 md:aspect-auto md:min-h-[446px]"
       >
         <span className="text-[32px] leading-none font-medium tracking-[-0.2px] md:text-headline-sm">Follow Us On<br />Instagram</span>
         <InstagramGlyph32 className="size-7 transition-transform duration-500 group-hover:rotate-12" />
-      </a>
+      </div>
       {tiles.map((src, i) => (
-        <motion.a
+        <motion.div
           key={i}
-          href="https://www.instagram.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Open our Instagram"
           className={`group relative aspect-[360/446] overflow-hidden ${i === 2 ? 'col-span-2 aspect-[2/1] md:col-span-1 md:aspect-[360/446]' : ''}`}
           initial={{ opacity: 0, scale: 1.08 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -194,7 +178,7 @@ function InstagramBand() {
           <span className="absolute inset-0 grid place-items-center bg-brand-900/40 text-white opacity-0 transition-opacity duration-500 group-hover:opacity-100">
             <InstagramGlyph32 className="size-8" />
           </span>
-        </motion.a>
+        </motion.div>
       ))}
     </section>
   )

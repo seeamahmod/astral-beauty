@@ -4,6 +4,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
 import { PRODUCTS, CATEGORIES } from '../data/products.js'
 import { useDocumentTitle } from '../lib/utils.js'
 import ProductCard from '../components/ProductCard.jsx'
+import Dropdown from '../components/Dropdown.jsx'
 import { BannerHero } from '../components/PageHero.jsx'
 import { EASE, ParallaxImage, Reveal, SplitWords } from '../components/motion.jsx'
 import { MagnifierOutline24, XmarkOutline24 } from '../components/icons'
@@ -57,7 +58,8 @@ export default function Shop() {
       <section className="bg-surface-50 pt-10 pb-16 md:pb-24 xl:pb-section-y">
         <div className="container-site">
           {/* Filters */}
-          <div className="sticky top-16 z-20 -mx-4 flex flex-col gap-4 bg-surface-50/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:top-20 lg:mx-0 lg:flex-row lg:items-center lg:justify-between lg:px-0">
+          <div className="sticky top-[var(--header-offset,64px)] z-30 ml-[calc(50%-50vw)] w-screen border-b border-brand-100 bg-surface-50 transition-[top] duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)]">
+          <div className="container-site flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between">
             <LayoutGroup>
               <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter by category">
                 {[{ id: 'all', name: 'All' }, ...CATEGORIES].map((c) => {
@@ -96,18 +98,15 @@ export default function Shop() {
                   </button>
                 )}
               </label>
-              <label className="relative">
-                <span className="sr-only">Sort products</span>
-                <select
-                  value={sort}
-                  onChange={(e) => update('sort', e.target.value)}
-                  className="h-11 cursor-pointer appearance-none border border-brand-200 bg-white pr-9 pl-4 text-[15px] outline-none focus:border-brand-900"
-                >
-                  {Object.entries(SORTS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
-                </select>
-                <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px]">▾</span>
-              </label>
+              <Dropdown
+                label="Sort products"
+                value={sort}
+                onChange={(v) => update('sort', v)}
+                options={Object.entries(SORTS).map(([k, [label]]) => ({ value: k, label }))}
+                className="w-48 shrink-0"
+              />
             </div>
+          </div>
           </div>
 
           <p className="mt-6 mb-8 text-[15px] text-text-muted" aria-live="polite">

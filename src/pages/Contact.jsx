@@ -67,9 +67,9 @@ export default function Contact() {
         <div className="container-site grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div className="flex flex-col gap-4">
             {[
-              [PhoneOutline24, 'Call us', '(503) 338-2573', 'tel:+15033382573'],
-              [EnvelopeOutline24, 'Email us', 'hello@astrabeauty.com', 'mailto:hello@astrabeauty.com'],
-              [LocationOutline24, 'Visit our flagship', '214 Mercer Street, New York, NY 10012', 'https://maps.google.com/?q=214+Mercer+Street+New+York'],
+              [PhoneOutline24, 'Call us', '(503) 338-2573'],
+              [EnvelopeOutline24, 'Email us', 'hello@astrabeauty.com'],
+              [LocationOutline24, 'Visit our flagship', '214 Mercer Street, New York, NY 10012'],
               [ClockOutline24, 'Opening hours', 'Mon–Sat 10:00–19:00 · Sun 11:00–17:00'],
             ].map(([Icon, label, value, href], i) => (
               <Reveal key={label} delay={i * 0.08} className="flex gap-4 bg-surface-50 p-6">

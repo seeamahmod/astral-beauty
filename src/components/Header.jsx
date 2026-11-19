@@ -31,6 +31,17 @@ export default function Header() {
     setHidden(y > 300 && y > prev && !mobileOpen)
   })
 
+  // Expose the visible header height so other sticky bars can sit right under it.
+  useEffect(() => {
+    const set = () => {
+      const h = hidden ? 0 : window.matchMedia('(min-width: 1024px)').matches ? 80 : 64
+      document.documentElement.style.setProperty('--header-offset', h + 'px')
+    }
+    set()
+    window.addEventListener('resize', set)
+    return () => window.removeEventListener('resize', set)
+  }, [hidden])
+
   useEffect(() => {
     setMobileOpen(false)
     setMenuOpen(false)
