@@ -37,9 +37,9 @@ function ProductView({ product }) {
 
   const details = [
     ['Description', product.description],
-    ['Key Ingredients', product.ingredients],
-    ['How To Use', product.category === 'skincare' ? 'Apply morning and/or evening to clean skin. Follow with moisturiser and SPF during the day.' : product.category === 'tools' ? 'Sweep in light circular motions. Wash weekly with gentle soap and lay flat to dry.' : 'Apply directly or with a brush, building coverage in thin layers. Remove with Velvet Cream Cleanser.'],
-    ['Shipping & Returns', 'Free worldwide shipping on orders over $50, otherwise $5.95. Dispatch within 24 hours. Hassle-free returns within 14 days.'],
+    ['Key ingredients', product.ingredients],
+    ['How to use', product.category === 'skincare' ? 'Apply morning and/or evening to clean skin. Follow with moisturiser and SPF during the day.' : product.category === 'tools' ? 'Sweep in light circular motions. Wash weekly with gentle soap and lay flat to dry.' : 'Apply directly or with a brush, building coverage in thin layers. Remove with Velvet Cream Cleanser.'],
+    ['Shipping & returns', 'Free worldwide shipping on orders over $50, otherwise $5.95. Dispatch within 24 hours. Hassle-free returns within 14 days.'],
   ]
 
   return (
@@ -87,7 +87,7 @@ function ProductView({ product }) {
               <Reveal className="flex flex-wrap gap-3">
                 <QtyStepper value={qty} onChange={setQty} max={MAX_QTY} />
                 <button type="button" className="btn-dark flex-1" onClick={() => addToCart(product.id, qty)}>
-                  <PlusOutline24 className="size-4" /> Add To Bag
+                  <PlusOutline24 className="size-4" /> Add to bag
                 </button>
                 <button
                   type="button"
@@ -101,7 +101,7 @@ function ProductView({ product }) {
               </Reveal>
               <Reveal>
                 <button type="button" className="btn-soft w-full" onClick={() => { addToCart(product.id, qty, { open: false }); navigate('/checkout') }}>
-                  Buy It Now
+                  Buy it now
                 </button>
               </Reveal>
               <Reveal className="grid gap-3 text-[15px] sm:grid-cols-3">

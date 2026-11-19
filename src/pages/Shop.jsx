@@ -15,7 +15,7 @@ const SORTS = {
   featured: ['Featured', (a, b) => Number(!!b.bestseller) - Number(!!a.bestseller)],
   'price-asc': ['Price: Low to High', (a, b) => a.price - b.price],
   'price-desc': ['Price: High to Low', (a, b) => b.price - a.price],
-  rating: ['Top Rated', (a, b) => b.rating - a.rating],
+  rating: ['Top rated', (a, b) => b.rating - a.rating],
   name: ['Name A–Z', (a, b) => a.name.localeCompare(b.name)],
 }
 
@@ -25,7 +25,7 @@ export default function Shop() {
   const sort = SORTS[params.get('sort')] ? params.get('sort') : 'featured'
   const q = (params.get('q') || '').slice(0, 60)
   const catName = CATEGORIES.find((c) => c.id === category)?.name
-  useDocumentTitle(catName ? `Shop ${catName}` : 'Shop All Products')
+  useDocumentTitle(catName ? `Shop ${catName}` : 'Shop all products')
 
   const update = (key, value) => {
     const next = new URLSearchParams(params)
@@ -49,8 +49,8 @@ export default function Shop() {
       <BannerHero
         image={heroImg}
         alt="Minimal cream podiums bathed in warm light"
-        eyebrow="The Astrá Collection"
-        title={catName ? `Shop ${catName}` : 'Shop All Products'}
+        eyebrow="The Astrá collection"
+        title={catName ? `Shop ${catName}` : 'Shop all products'}
         text="Expert-formulated makeup and skincare, crafted with clean ingredients and made to enhance your natural beauty."
         crumbs={[['Shop']]}
       />
@@ -117,7 +117,7 @@ export default function Shop() {
             <div className="flex flex-col items-center gap-6 py-24 text-center">
               <p className="t-headline-sm">No products found</p>
               <p className="t-body-md text-text-muted">Try a different search or browse all categories.</p>
-              <button type="button" className="btn-soft" onClick={() => setParams({}, { replace: true })}>Reset Filters</button>
+              <button type="button" className="btn-soft" onClick={() => setParams({}, { replace: true })}>Reset filters</button>
             </div>
           ) : (
             <Grid items={first} />
@@ -156,12 +156,12 @@ function RitualBanner() {
       <div className="container-site grid items-center gap-10 md:grid-cols-2 md:gap-6">
         <ParallaxImage src={ritualImg} alt="Astrá skincare jars arranged on a stone shelf" className="aspect-square w-full" strength={10} />
         <div className="flex flex-col items-start gap-6 bg-surface-50 p-8 md:aspect-square md:justify-center md:p-14">
-          <Reveal as="p" className="t-caption">The Daily Ritual</Reveal>
+          <Reveal as="p" className="t-caption">The daily ritual</Reveal>
           <SplitWords text="Build A Routine That Loves You Back" className="t-headline-lg" />
           <Reveal as="p" delay={0.15} className="t-body-md text-text-muted">
             Cleanse, treat and protect in three mindful steps. Pair Velvet Cream Cleanser with Hydra Dew Serum and Radiant Silk Cream for skin that feels calm, plump and luminous.
           </Reveal>
-          <Reveal delay={0.25}><Link to="/blog/serum-edit" className="btn-soft">Read The Guide</Link></Reveal>
+          <Reveal delay={0.25}><Link to="/blog/serum-edit" className="btn-soft">Read the guide</Link></Reveal>
         </div>
       </div>
     </section>

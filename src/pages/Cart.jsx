@@ -10,18 +10,18 @@ import { EASE, SplitWords } from '../components/motion.jsx'
 import { TrashOutline24 } from '../components/icons'
 
 export default function Cart() {
-  useDocumentTitle('Your Bag')
+  useDocumentTitle('Your bag')
   const { cart, totals, setQty, removeFromCart, clearCart } = useShop()
   return (
     <section className="min-h-[70vh] bg-white pt-10 pb-16 md:pt-14 md:pb-24">
       <div className="container-site">
-        <Breadcrumbs items={[['Your Bag']]} />
-        <SplitWords as="h1" inView={false} text="Your Bag" className="mt-6 t-display-md" />
+        <Breadcrumbs items={[['Your bag']]} />
+        <SplitWords as="h1" inView={false} text="Your bag" className="mt-6 t-display-md" />
         {cart.length === 0 ? (
           <div className="mt-12 flex flex-col items-start gap-6 bg-surface-50 p-8 md:p-14">
             <p className="t-headline-sm">Your bag is empty</p>
             <p className="t-body-md text-text-muted">Looks like you haven’t added anything yet.</p>
-            <Link to="/shop" className="btn-dark">Continue Shopping</Link>
+            <Link to="/shop" className="btn-dark">Continue shopping</Link>
           </div>
         ) : (
           <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_420px]">
@@ -58,7 +58,7 @@ export default function Cart() {
               </li>
             </ul>
             <OrderSummary totals={totals}>
-              <Link to="/checkout" className="btn-dark w-full">Proceed To Checkout</Link>
+              <Link to="/checkout" className="btn-dark w-full">Proceed to checkout</Link>
               <Link to="/shop" className="mt-3 block text-center text-[15px] underline underline-offset-4">Continue shopping</Link>
             </OrderSummary>
           </div>
@@ -71,7 +71,7 @@ export default function Cart() {
 export function OrderSummary({ totals, children, compactItems }) {
   return (
     <aside className="h-fit bg-surface-50 p-6 md:p-8 lg:sticky lg:top-28">
-      <p className="t-title-card">Order Summary</p>
+      <p className="t-title-card">Order summary</p>
       {compactItems && <div className="mt-6">{compactItems}</div>}
       <div className="my-6"><FreeShippingMeter subtotal={totals.subtotal} /></div>
       <dl className="flex flex-col gap-2 text-[16px]">

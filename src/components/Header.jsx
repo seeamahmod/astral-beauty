@@ -10,7 +10,7 @@ const NAV = [
   { to: '/', label: 'Home', end: true },
   { to: '/about', label: 'Company' },
   { to: '/shop', label: 'Products', menu: true },
-  { to: '/contact', label: 'Contact Us' },
+  { to: '/contact', label: 'Contact us' },
 ]
 
 const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
@@ -115,7 +115,7 @@ export default function Header() {
                         className="absolute top-full left-0 z-50 w-64 pt-5"
                       >
                         <ul className="bg-white p-3 shadow-[0_24px_60px_-20px_rgba(69,48,48,0.35)]">
-                          <li><MenuLink to="/shop">All Products</MenuLink></li>
+                          <li><MenuLink to="/shop">All products</MenuLink></li>
                           {CATEGORIES.map((c) => (
                             <li key={c.id}><MenuLink to={`/shop?category=${c.id}`}>{c.name}</MenuLink></li>
                           ))}
@@ -196,13 +196,13 @@ function Badge({ n }) {
 function MobileMenu({ open, onClose }) {
   const links = [
     ['/', 'Home'],
-    ['/shop', 'Shop All'],
+    ['/shop', 'Shop all'],
     ['/shop?category=makeup', 'Makeup'],
     ['/shop?category=skincare', 'Skincare'],
     ['/about', 'Company'],
     ['/blog', 'Journal'],
     ['/wishlist', 'Wishlist'],
-    ['/contact', 'Contact Us'],
+    ['/contact', 'Contact us'],
   ]
   return (
     <AnimatePresence>

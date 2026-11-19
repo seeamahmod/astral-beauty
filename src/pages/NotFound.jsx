@@ -19,8 +19,8 @@ export default function NotFound() {
           <h1 className="t-display-md">This Page Took A Beauty Nap</h1>
           <p className="t-paragraph-sm text-text-muted">The page you’re looking for doesn’t exist or has moved. Let’s get you back to something lovely.</p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/" className="btn-dark">Back Home</Link>
-            <Link to="/shop" className="btn-outline">Shop Products</Link>
+            <Link to="/" className="btn-dark">Back home</Link>
+            <Link to="/shop" className="btn-outline">Shop products</Link>
           </div>
         </motion.div>
       </div>

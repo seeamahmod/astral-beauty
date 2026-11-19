@@ -83,7 +83,7 @@ export function CartDrawer() {
             transition={{ duration: 0.6, ease: EASE }}
           >
             <div className="flex items-center justify-between border-b border-brand-100 px-5 py-5 sm:px-8">
-              <p className="t-title-card">Your Bag ({count})</p>
+              <p className="t-title-card">Your bag ({count})</p>
               <button type="button" onClick={close} className="grid size-11 place-items-center rounded-pill bg-surface-shade hover:bg-brand-100" aria-label="Close bag">
                 <XmarkOutline24 />
               </button>
@@ -93,7 +93,7 @@ export function CartDrawer() {
               <div className="flex flex-1 flex-col items-center justify-center gap-6 px-8 text-center">
                 <p className="t-headline-sm">Your bag is empty</p>
                 <p className="t-body-md text-text-muted">Discover formulas made to enhance your natural beauty.</p>
-                <button type="button" className="btn-soft" onClick={() => { close(); navigate('/shop') }}>Shop Now</button>
+                <button type="button" className="btn-soft" onClick={() => { close(); navigate('/shop') }}>Shop now</button>
               </div>
             ) : (
               <>
@@ -139,7 +139,7 @@ export function CartDrawer() {
                   <div className="mb-1 flex justify-between text-[16px]"><span>Subtotal</span><span>{formatPrice(totals.subtotal)}</span></div>
                   <div className="mb-4 flex justify-between text-[16px] text-text-muted"><span>Shipping</span><span>{totals.shipping ? formatPrice(totals.shipping) : 'Free'}</span></div>
                   <div className="mb-5 flex justify-between text-[20px] font-medium"><span>Total</span><span>{formatPrice(totals.total)}</span></div>
-                  <button type="button" className="btn-dark w-full" onClick={() => { close(); navigate('/checkout') }}>Secure Checkout</button>
+                  <button type="button" className="btn-dark w-full" onClick={() => { close(); navigate('/checkout') }}>Secure checkout</button>
                   <button type="button" className="mt-3 w-full py-2 text-center text-[15px] underline underline-offset-4" onClick={() => { close(); navigate('/cart') }}>View full bag</button>
                 </div>
               </>

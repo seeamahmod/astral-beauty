@@ -20,7 +20,7 @@ export default function Wishlist() {
           <SplitWords as="h1" inView={false} text="Your Wishlist" className="t-display-md" />
           {items.length > 0 && (
             <button type="button" className="btn-dark" onClick={() => items.forEach((p, i) => addToCart(p.id, 1, { open: i === items.length - 1 }))}>
-              Add All To Bag
+              Add all to bag
             </button>
           )}
         </div>
@@ -29,7 +29,7 @@ export default function Wishlist() {
             <motion.span animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 1.6 }}><HeartOutline24 className="size-10" strokeWidth={1.3} /></motion.span>
             <p className="t-headline-sm">Nothing saved yet</p>
             <p className="t-body-md text-text-muted">Tap the heart on any product to keep it here for later.</p>
-            <Link to="/shop" className="btn-soft">Discover Products</Link>
+            <Link to="/shop" className="btn-soft">Discover products</Link>
           </div>
         ) : (
           <motion.div layout className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">

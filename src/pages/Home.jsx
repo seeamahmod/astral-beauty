@@ -153,7 +153,7 @@ function Hero() {
             </motion.p>
             <motion.div {...intro(0.65)} className="lg:mt-[121px]">
               <Link to="/shop" className="btn-dark group w-[308px] max-w-full">
-                See Our Product Range
+                See our product range
                 <ArrowUpRightOutline24 className="size-[18px] transition-transform duration-500 group-hover:rotate-45" />
               </Link>
             </motion.div>
@@ -177,7 +177,7 @@ function Hero() {
                   />
                 ))}
               </div>
-              <p className="t-body-md">99% Happy Customers</p>
+              <p className="t-body-md">99% happy customers</p>
             </motion.div>
           </motion.div>
 
@@ -278,7 +278,7 @@ function Welcome() {
             dark="At Astrá, we see makeup as a tool"
             soft="for self-expression and creativity. We're here to help you explore and enhance your natural beauty."
           />
-          <Reveal><Link to="/about" className="btn-soft">Our Foundation</Link></Reveal>
+          <Reveal><Link to="/about" className="btn-soft">Our foundation</Link></Reveal>
         </div>
       </div>
       <PinnedGallery />
@@ -390,19 +390,19 @@ function GalleryCounter({ progress, n }) {
 
 function ExploreByProduct() {
   const cats = [
-    ['Elegant Foundation', catFoundation, '/shop?category=makeup'],
-    ['Minimalist Skincare', catSkincare, '/shop?category=skincare'],
-    ['Foundations & Mascaras', catBases, '/shop?category=makeup'],
+    ['Elegant foundation', catFoundation, '/shop?category=makeup'],
+    ['Minimalist skincare', catSkincare, '/shop?category=skincare'],
+    ['Foundations & mascaras', catBases, '/shop?category=makeup'],
   ]
   return (
     <section className="bg-surface-50 section-y">
       <div className="container-site">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="flex max-w-[740px] flex-col gap-4">
-            <Reveal as="p" className="t-eyebrow">Explore by Product</Reveal>
+            <Reveal as="p" className="t-eyebrow">Explore by product</Reveal>
             <SplitWords text="Discover Our Exclusive Makeup And Skincare Lines." className="t-headline-lg" />
           </div>
-          <Reveal className="shrink-0"><Link to="/shop" className="btn-outline">View All Products</Link></Reveal>
+          <Reveal className="shrink-0"><Link to="/shop" className="btn-outline">View All products</Link></Reveal>
         </div>
         <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
           {cats.map(([name, img, to], i) => (
@@ -441,7 +441,7 @@ function Elevate() {
             Creating beauty essentials with a focus on quality, innovation and elegance
           </Reveal>
         </div>
-        <Reveal delay={0.35}><Link to="/about" className="btn-soft">Our Identity</Link></Reveal>
+        <Reveal delay={0.35}><Link to="/about" className="btn-soft">Our identity</Link></Reveal>
       </motion.div>
     </section>
   )
@@ -460,16 +460,16 @@ function Regimen() {
               Astrá’s vision is to set new standards in the beauty industry through innovative, eco-friendly methods —
               expanding our influence to drive positive change in cosmetics and beyond.
             </Reveal>
-            <Reveal delay={0.1}><Link to="/about#values" className="btn-soft">Our Guiding Principles</Link></Reveal>
+            <Reveal delay={0.1}><Link to="/about#values" className="btn-soft">Our guiding principles</Link></Reveal>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:max-w-[646px]">
             <Reveal className="flex flex-col gap-2 bg-surface-50 p-5 sm:p-6">
               <p className="t-stat text-ink-900"><CountUp to={95} suffix="%" /></p>
-              <p className="t-label-lg-stat whitespace-nowrap text-ink-muted">Customer Satisfaction</p>
+              <p className="t-label-lg-stat whitespace-nowrap text-ink-muted">Customer satisfaction</p>
             </Reveal>
             <Reveal delay={0.1} className="flex flex-col gap-2 bg-surface-50 p-5 sm:p-6">
               <p className="t-stat text-ink-900"><CountUp to={2.5} decimals={1} suffix="m" /></p>
-              <p className="t-label-lg-stat whitespace-nowrap text-ink-muted">Social Media Fans</p>
+              <p className="t-label-lg-stat whitespace-nowrap text-ink-muted">Social media fans</p>
             </Reveal>
           </div>
         </div>
@@ -483,9 +483,9 @@ function Regimen() {
 
 function TrustBar() {
   const items = [
-    [TruckOutline24, 'Global Delivery', 'Free shipping on orders over $50'],
-    [ShieldLockOutline24, 'Secure Payments', 'Encrypted, secure transactions'],
-    [HandHoldingCoinOutline24, 'Guaranteed Authenticity', 'Hassle-free returns within 14 days'],
+    [TruckOutline24, 'Global delivery', 'Free shipping on orders over $50'],
+    [ShieldLockOutline24, 'Secure payments', 'Encrypted, secure transactions'],
+    [HandHoldingCoinOutline24, 'Guaranteed authenticity', 'Hassle-free returns within 14 days'],
   ]
   return (
     <section className="bg-white pb-16 md:pb-[60px]">
@@ -520,10 +520,10 @@ function OurProducts() {
       <div className="container-site">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-4">
-            <Reveal as="p" className="t-eyebrow">Bestselling Collection</Reveal>
+            <Reveal as="p" className="t-eyebrow">Bestselling collection</Reveal>
             <SplitWords text="Our Products" className="t-headline-lg" />
           </div>
-          <Reveal><Link to="/shop" className="btn-outline normal-case">Explore All Products</Link></Reveal>
+          <Reveal><Link to="/shop" className="btn-outline normal-case">Explore All products</Link></Reveal>
         </div>
         <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {BESTSELLERS.map((p, i) => (
@@ -539,8 +539,8 @@ function OurProducts() {
 
 function Latest() {
   const rows = [
-    { img: latestMakeup, alt: 'Smiling woman holding a pink Astrá moisturiser', eyebrow: 'Latest in Makeup', title: 'Unleash Your Inner Artist', text: 'Discover the latest makeup releases, perfect for expressing your unique style.', to: '/shop?category=makeup' },
-    { img: latestSkin, alt: 'Woman in a bathrobe holding an Astrá body lotion', eyebrow: 'Latest in Skincare', title: 'Reveal Your Best Skin', text: 'Explore our innovative skincare line, designed for a radiant, healthy you.', to: '/shop?category=skincare', flip: true },
+    { img: latestMakeup, alt: 'Smiling woman holding a pink Astrá moisturiser', eyebrow: 'Latest in makeup', title: 'Unleash Your Inner Artist', text: 'Discover the latest makeup releases, perfect for expressing your unique style.', to: '/shop?category=makeup' },
+    { img: latestSkin, alt: 'Woman in a bathrobe holding an Astrá body lotion', eyebrow: 'Latest in skincare', title: 'Reveal Your Best Skin', text: 'Explore our innovative skincare line, designed for a radiant, healthy you.', to: '/shop?category=skincare', flip: true },
   ]
   return (
     <section className="bg-white section-y">
@@ -554,7 +554,7 @@ function Latest() {
                 <SplitWords text={r.title} className="t-headline-lg" />
                 <Reveal as="p" delay={0.15} className="max-w-[384px] text-body-md leading-normal tracking-body">{r.text}</Reveal>
               </div>
-              <Reveal delay={0.25}><Link to={r.to} className="btn-soft">View Our Products</Link></Reveal>
+              <Reveal delay={0.25}><Link to={r.to} className="btn-soft">View our products</Link></Reveal>
             </div>
           </div>
         ))}
@@ -566,11 +566,11 @@ function Latest() {
 /* ------------------------------------------------------------------ Reviews accordion */
 
 const REVIEWS = [
-  { name: 'Chloe Bennett', role: 'Makeup Artist', place: 'Miami, USA', avatar: review1, quote: 'Astrá Beauty products are a game changer! The quality and pigment are unmatched. I recommend them to all my clients.', tag: 'A must-have in every makeup kit!' },
-  { name: 'David Lee', role: 'Beauty Editor', place: 'London, UK', avatar: review2, quote: 'Rarely does a new brand get textures this right on the first try. The Luminous Foundation photographs beautifully and wears even better.', tag: 'Editorial-grade formulas at an honest price.' },
-  { name: 'Priya Sharma', role: 'Content Creator', place: 'Mumbai, India', avatar: review3, quote: 'I finally found shades that work with my undertone. The Satin Luxe Lipstick lasts through a full day of filming.', tag: 'My camera-ready staple.' },
-  { name: 'Aisha Dubois', role: 'Skincare Expert', place: 'Paris, France', avatar: review4, quote: 'The ingredient lists are clean and purposeful. Radiant Silk Cream repaired my clients’ barriers in two weeks.', tag: 'Skincare that truly respects the skin.' },
-  { name: 'Eva Müller', role: 'Beauty Lover', place: 'Berlin, Germany', avatar: review5, quote: 'Beautiful packaging, refillable cases and products that actually perform. I’ve replaced half my routine with Astrá.', tag: 'Luxury that feels responsible.' },
+  { name: 'Chloe Bennett', role: 'Makeup artist', place: 'Miami, USA', avatar: review1, quote: 'Astrá Beauty products are a game changer! The quality and pigment are unmatched. I recommend them to all my clients.', tag: 'A must-have in every makeup kit!' },
+  { name: 'David Lee', role: 'Beauty editor', place: 'London, UK', avatar: review2, quote: 'Rarely does a new brand get textures this right on the first try. The Luminous Foundation photographs beautifully and wears even better.', tag: 'Editorial-grade formulas at an honest price.' },
+  { name: 'Priya Sharma', role: 'Content creator', place: 'Mumbai, India', avatar: review3, quote: 'I finally found shades that work with my undertone. The Satin Luxe Lipstick lasts through a full day of filming.', tag: 'My camera-ready staple.' },
+  { name: 'Aisha Dubois', role: 'Skincare expert', place: 'Paris, France', avatar: review4, quote: 'The ingredient lists are clean and purposeful. Radiant Silk Cream repaired my clients’ barriers in two weeks.', tag: 'Skincare that truly respects the skin.' },
+  { name: 'Eva Müller', role: 'Beauty lover', place: 'Berlin, Germany', avatar: review5, quote: 'Beautiful packaging, refillable cases and products that actually perform. I’ve replaced half my routine with Astrá.', tag: 'Luxury that feels responsible.' },
 ]
 
 function Reviews() {
@@ -579,7 +579,7 @@ function Reviews() {
     <section className="bg-surface-50 section-y">
       <div className="container-site">
         <div className="flex flex-col gap-4">
-          <Reveal as="p" className="t-eyebrow">Opinions & Reviews</Reveal>
+          <Reveal as="p" className="t-eyebrow">Opinions & reviews</Reveal>
           <SplitWords text="What Our Customers Say" className="t-headline-lg" />
         </div>
         <ul className="mt-12 flex flex-col">
@@ -646,14 +646,14 @@ function Reviews() {
 
 function BlogTeaser() {
   const posts = [
-    { slug: 'ethical-beauty', cat: 'Ethical Beauty', date: 'Mar 01, 2026', text: "Discover Astrá Beauty's dedication to ethical practices and cruelty-free beauty products.", img: blog1 },
-    { slug: 'sustainable-beauty', cat: 'Sustainable Beauty', date: 'Feb 18, 2026', text: "Discover how we're embracing sustainability in beauty, from packaging to ingredients.", img: blog2, flip: true },
+    { slug: 'ethical-beauty', cat: 'Ethical beauty', date: 'Mar 01, 2026', text: "Discover Astrá Beauty's dedication to ethical practices and cruelty-free beauty products.", img: blog1 },
+    { slug: 'sustainable-beauty', cat: 'Sustainable beauty', date: 'Feb 18, 2026', text: "Discover how we're embracing sustainability in beauty, from packaging to ingredients.", img: blog2, flip: true },
   ]
   return (
     <section className="bg-white section-y">
       <div className="container-site">
         <div className="flex flex-col gap-4">
-          <Reveal as="p" className="t-eyebrow">Beauty News</Reveal>
+          <Reveal as="p" className="t-eyebrow">Beauty news</Reveal>
           <SplitWords text="Visit Our Beauty Blog" className="t-headline-lg text-ink-900" />
         </div>
         <div className="mt-12 grid gap-6 lg:grid-cols-2 lg:gap-12">
@@ -666,7 +666,7 @@ function BlogTeaser() {
                 <span className="max-w-[460px] text-[17px] leading-normal tracking-[-0.09px] md:text-eyebrow">{p.text}</span>
                 <span className="flex flex-col-reverse gap-6 sm:flex-row sm:items-end sm:justify-between">
                   <span className="flex items-center gap-1 t-button-lg">
-                    Learn More
+                    Learn more
                     <ArrowUpRightOutline24 className="transition-transform duration-500 group-hover:rotate-45" strokeWidth={1.5} />
                   </span>
                   <span className="block h-[200px] w-full overflow-hidden sm:h-[229px] sm:w-[60%] sm:max-w-[399px]">

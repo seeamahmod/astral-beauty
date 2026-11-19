@@ -41,8 +41,8 @@ export default function BlogPost() {
               </Reveal>
             ))}
             <div className="mt-12 flex flex-wrap gap-3 border-t border-brand-100 pt-8">
-              <Link to="/blog" className="btn-outline gap-2"><ArrowLeftOutline24 className="size-5" /> All Articles</Link>
-              <Link to="/shop" className="btn-soft">Shop The Edit</Link>
+              <Link to="/blog" className="btn-outline gap-2"><ArrowLeftOutline24 className="size-5" /> All articles</Link>
+              <Link to="/shop" className="btn-soft">Shop the edit</Link>
             </div>
           </div>
         </div>
@@ -50,7 +50,7 @@ export default function BlogPost() {
       <Link to={`/blog/${next.slug}`} className="group block bg-brand-900 py-16 text-white md:py-24">
         <div className="container-site flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="t-caption text-white/70">Next Article</p>
+            <p className="t-caption text-white/70">Next article</p>
             <p className="mt-3 max-w-[800px] t-headline-lg">{next.title}</p>
           </div>
           <span className="grid size-16 shrink-0 place-items-center rounded-full bg-white text-brand-900 transition-transform duration-500 group-hover:translate-x-2">

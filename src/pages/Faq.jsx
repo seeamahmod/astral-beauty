@@ -43,7 +43,7 @@ export default function Faq() {
       <SplitHero
         image={faqImg}
         alt="Woman applying moisturiser from a small jar"
-        eyebrow="Help Centre"
+        eyebrow="Help centre"
         title="Frequently Asked Questions"
         text="Everything you need to know about orders, payments, products and returns."
         crumbs={[['FAQ']]}
@@ -74,7 +74,7 @@ export default function Faq() {
             <Reveal className="mt-12 flex flex-col items-start gap-4 bg-surface-50 p-8">
               <p className="t-title-card">Still have a question?</p>
               <p className="t-body-md text-text-muted">Our beauty advisors are here to help, Monday to Saturday.</p>
-              <Link to="/contact" className="btn-soft">Contact Us</Link>
+              <Link to="/contact" className="btn-soft">Contact us</Link>
             </Reveal>
           </div>
         </div>

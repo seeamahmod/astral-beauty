@@ -18,7 +18,7 @@ const TOPICS = [
 const empty = { name: '', email: '', topic: '', message: '', company: '' }
 
 export default function Contact() {
-  useDocumentTitle('Contact Us')
+  useDocumentTitle('Contact us')
   const [form, setForm] = useState(empty)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle')
@@ -58,7 +58,7 @@ export default function Contact() {
       <SplitHero
         image={contactImg}
         alt="Woman in golden-hour light touching her hair"
-        eyebrow="Contact Us"
+        eyebrow="Contact us"
         title="We’d Love To Hear From You"
         text="Questions about an order, a shade or a skincare routine? Our beauty advisors reply within one business day."
         crumbs={[['Contact']]}
@@ -98,7 +98,7 @@ export default function Contact() {
                   </motion.span>
                   <p className="t-headline-sm">Message sent</p>
                   <p className="max-w-sm t-body-md text-text-muted">Thank you for reaching out. A member of our team will reply within one business day.</p>
-                  <button type="button" className="btn-soft" onClick={() => setStatus('idle')}>Send Another</button>
+                  <button type="button" className="btn-soft" onClick={() => setStatus('idle')}>Send another</button>
                 </motion.div>
               ) : (
                 <motion.form key="form" onSubmit={onSubmit} noValidate initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-5 sm:grid-cols-2">
@@ -120,9 +120,9 @@ export default function Contact() {
                   </Field>
                   <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={form.company} onChange={set('company')} />
                   <div className="flex flex-col gap-3 sm:col-span-2">
-                    <button type="submit" className="btn-dark w-full sm:w-fit" disabled={status === 'loading'}>{status === 'loading' ? 'Sending…' : 'Send Message'}</button>
+                    <button type="submit" className="btn-dark w-full sm:w-fit" disabled={status === 'loading'}>{status === 'loading' ? 'Sending…' : 'Send message'}</button>
                     {serverError && <p className="field-error" role="alert">{serverError}</p>}
-                    <p className="text-[14px] text-text-muted">We only use your details to reply to you. See our <Link to="/privacy" className="underline">Privacy Policy</Link>.</p>
+                    <p className="text-[14px] text-text-muted">We only use your details to reply to you. See our <Link to="/privacy" className="underline">Privacy policy</Link>.</p>
                   </div>
                 </motion.form>
               )}

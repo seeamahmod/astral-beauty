@@ -65,8 +65,8 @@ export default function CheckoutSuccess() {
           )}
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-10 flex flex-wrap justify-center gap-3">
-          <Link to="/shop" className="btn-dark">Continue Shopping</Link>
-          <Link to="/blog" className="btn-outline">Read The Journal</Link>
+          <Link to="/shop" className="btn-dark">Continue shopping</Link>
+          <Link to="/blog" className="btn-outline">Read the journal</Link>
         </motion.div>
       </div>
     </section>

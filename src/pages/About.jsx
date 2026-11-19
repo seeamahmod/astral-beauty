@@ -12,16 +12,16 @@ import team2 from '../assets/inner/team-2.webp'
 import team3 from '../assets/inner/team-3.webp'
 
 const VALUES = [
-  [RabbitOutline24, 'Cruelty-Free, Always', 'No animal testing at any stage — for our formulas, our ingredients or our suppliers.'],
-  [LeafOutline24, 'Clean By Design', 'Purposeful ingredients only. No parabens, sulphates, phthalates or synthetic fragrance.'],
-  [RecycleOutline24, 'Refill, Reuse, Return', 'Refillable cases, recycled glass and free return labels for empty packaging.'],
-  [SparkleOutline24, 'Made To Perform', 'Every formula is tested by dermatologists and makeup artists before it reaches you.'],
+  [RabbitOutline24, 'Cruelty-free, always', 'No animal testing at any stage — for our formulas, our ingredients or our suppliers.'],
+  [LeafOutline24, 'Clean by design', 'Purposeful ingredients only. No parabens, sulphates, phthalates or synthetic fragrance.'],
+  [RecycleOutline24, 'Refill, reuse, return', 'Refillable cases, recycled glass and free return labels for empty packaging.'],
+  [SparkleOutline24, 'Made to perform', 'Every formula is tested by dermatologists and makeup artists before it reaches you.'],
 ]
 
 const TEAM = [
-  [team1, 'Lena Moreau', 'Founder & Creative Director'],
-  [team2, 'Amara Okafor', 'Head of Sustainability'],
-  [team3, 'Dr. Nadia Rahman', 'Lead Dermatologist'],
+  [team1, 'Lena Moreau', 'Founder & creative director'],
+  [team2, 'Amara Okafor', 'Head of sustainability'],
+  [team3, 'Dr. Nadia Rahman', 'Lead dermatologist'],
 ]
 
 const MILESTONES = [
@@ -38,7 +38,7 @@ export default function About() {
       <SplitHero
         image={heroImg}
         alt="Woman with dewy, glowing skin against a warm beige backdrop"
-        eyebrow="Our Company"
+        eyebrow="Our company"
         title="Beauty That Begins With You"
         text="Astrá was born from a simple belief: makeup and skincare should celebrate the face you already have — not hide it."
         crumbs={[['Company']]}
@@ -48,7 +48,7 @@ export default function About() {
         <div className="container-site grid gap-12 lg:grid-cols-2 lg:gap-20">
           <ParallaxImage src={storyImg} alt="Painterly portrait of a woman in a soft headscarf" className="h-[460px] sm:h-[600px] lg:h-[720px]" strength={12} />
           <div className="flex flex-col justify-center gap-8">
-            <Reveal as="p" className="t-eyebrow">Our Story</Reveal>
+            <Reveal as="p" className="t-eyebrow">Our story</Reveal>
             <SplitWords text="From One Lipstick To A Global Ritual" className="t-headline-lg" />
             <Reveal as="p" className="t-body-lg text-ink-muted">
               Astrá started in 2019 at a kitchen table with one coral-red lipstick and a stubborn idea — that luxury beauty could be honest, kind and genuinely effective.
@@ -85,7 +85,7 @@ export default function About() {
         <div className="container-site grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
           <div className="flex flex-col gap-10">
             <div className="flex flex-col gap-4">
-              <Reveal as="p" className="t-eyebrow">Guiding Principles</Reveal>
+              <Reveal as="p" className="t-eyebrow">Guiding principles</Reveal>
               <SplitWords text="What We Stand For" className="t-headline-lg" />
             </div>
             <ul className="grid gap-4 sm:grid-cols-2">
@@ -107,7 +107,7 @@ export default function About() {
       <section className="bg-white section-y">
         <div className="container-site">
           <div className="flex flex-col gap-4">
-            <Reveal as="p" className="t-eyebrow">The People Behind Astrá</Reveal>
+            <Reveal as="p" className="t-eyebrow">The people behind Astrá</Reveal>
             <SplitWords text="Meet Our Team" className="t-headline-lg" />
           </div>
           <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
@@ -138,8 +138,8 @@ export default function About() {
         <div className="container-site flex flex-col items-center gap-8">
           <SplitWords text="Ready To Find Your Ritual?" className="t-display-md" />
           <Reveal className="flex flex-wrap justify-center gap-3">
-            <Link to="/shop" className="btn-dark">Shop The Collection</Link>
-            <Link to="/contact" className="btn-outline">Get In Touch</Link>
+            <Link to="/shop" className="btn-dark">Shop the collection</Link>
+            <Link to="/contact" className="btn-outline">Get in touch</Link>
           </Reveal>
         </div>
       </section>

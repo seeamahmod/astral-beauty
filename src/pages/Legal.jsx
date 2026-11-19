@@ -7,7 +7,7 @@ const UPDATED = 'November 1, 2026'
 
 const PAGES = {
   privacy: {
-    title: 'Privacy Policy',
+    title: 'Privacy policy',
     sections: [
       ['What we collect', ['When you place an order, our payment partners (Stripe and PayPal) collect your name, shipping address and payment details on their own secure pages. We receive your email, order contents and shipping address to fulfil your order. We never receive or store your full card number.']],
       ['Contact and newsletter', ['If you contact us or join our newsletter, we store your name, email and message only to reply to you or send the updates you asked for. You can unsubscribe at any time from any email.']],
@@ -17,7 +17,7 @@ const PAGES = {
     ],
   },
   terms: {
-    title: 'Terms & Conditions',
+    title: 'Terms & conditions',
     sections: [
       ['Using this site', ['By using astrabeauty.com you agree to these terms. Content on this site is provided for general information and may change without notice.']],
       ['Orders and pricing', ['All prices are in US dollars and include applicable discounts. Prices are verified on our servers at checkout. We reserve the right to cancel orders affected by obvious pricing errors and will refund you in full.']],
@@ -27,7 +27,7 @@ const PAGES = {
     ],
   },
   shipping: {
-    title: 'Shipping & Returns',
+    title: 'Shipping & returns',
     sections: [
       ['Shipping', ['Orders ship within 24 hours on business days from our studio.', 'Free worldwide shipping on orders over $50; a flat $5.95 applies otherwise.', 'Standard delivery takes 3–7 business days. A tracking link is emailed as soon as your parcel ships.']],
       ['Returns', ['Unopened products may be returned within 14 days of delivery for a full refund.', 'If an opened product doesn’t suit your skin, contact us within 14 days — we’ll offer an exchange or store credit.']],

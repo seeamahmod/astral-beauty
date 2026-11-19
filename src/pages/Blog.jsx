@@ -20,7 +20,7 @@ export default function Blog() {
       <BannerHero
         image={heroImg}
         alt="Smiling woman in a towel applying face cream"
-        eyebrow="Beauty News"
+        eyebrow="Beauty news"
         title="The Astrá Journal"
         text="Expert skincare guides, makeup tips and stories from behind the scenes."
         crumbs={[['Journal']]}
@@ -36,7 +36,7 @@ export default function Blog() {
                 <Reveal as="h2" className="t-headline-lg">{featured.title}</Reveal>
                 <Reveal as="p" className="t-body-lg text-ink-muted">{featured.excerpt}</Reveal>
                 <Reveal className="flex items-center gap-1 t-button-lg">
-                  Read Article <ArrowUpRightOutline24 className="transition-transform duration-500 group-hover:rotate-45" strokeWidth={1.5} />
+                  Read article <ArrowUpRightOutline24 className="transition-transform duration-500 group-hover:rotate-45" strokeWidth={1.5} />
                 </Reveal>
               </div>
             </Link>

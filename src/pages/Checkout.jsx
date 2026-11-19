@@ -45,13 +45,13 @@ function BkashMark({ className = '' }) {
 }
 
 const METHODS = [
-  { id: 'card', title: 'Credit / Debit Card', sub: 'Visa, Mastercard, Amex, Discover', via: 'stripe', icons: [VisaColored32, MastercardColored32, AmericanExpressColored32, DiscoverColored32] },
+  { id: 'card', title: 'Credit / debit card', sub: 'Visa, Mastercard, Amex, Discover', via: 'stripe', icons: [VisaColored32, MastercardColored32, AmericanExpressColored32, DiscoverColored32] },
   { id: 'googlepay', title: 'Google Pay', sub: 'Fast checkout on Android & Chrome', via: 'stripe', icons: [GooglePayColored32] },
   { id: 'applepay', title: 'Apple Pay', sub: 'Pay with Face ID or Touch ID', via: 'stripe', icons: [AppleColored32] },
   { id: 'paypal', title: 'PayPal', sub: 'PayPal balance, Pay Later or card', via: 'paypal', icons: [PaypalColored32] },
   { id: 'bkash', title: 'bKash', sub: 'Pay in BDT from your bKash wallet', via: 'bkash', badge: <BkashMark /> },
-  { id: 'bank', title: 'Bank Transfer', sub: 'Direct transfer to our bank account', via: 'order', icons: [BankAccountColored32] },
-  { id: 'cod', title: 'Cash On Delivery', sub: 'Pay in cash when your order arrives', via: 'order', lineIcon: MoneyBillOutline24 },
+  { id: 'bank', title: 'Bank transfer', sub: 'Direct transfer to our bank account', via: 'order', icons: [BankAccountColored32] },
+  { id: 'cod', title: 'Cash on delivery', sub: 'Pay in cash when your order arrives', via: 'order', lineIcon: MoneyBillOutline24 },
 ]
 
 const COUNTRIES = [
@@ -95,7 +95,7 @@ export default function Checkout() {
           <Breadcrumbs items={[['Checkout']]} />
           <h1 className="t-display-md">Checkout</h1>
           <p className="t-body-lg text-text-muted">Your bag is empty, so there’s nothing to pay for yet.</p>
-          <Link to="/shop" className="btn-dark">Shop The Collection</Link>
+          <Link to="/shop" className="btn-dark">Shop the collection</Link>
         </div>
       </section>
     )
@@ -200,7 +200,7 @@ export default function Checkout() {
   return (
     <section className="bg-white pt-10 pb-16 md:pt-14 md:pb-24">
       <div className="container-site">
-        <Breadcrumbs items={[['Your Bag', '/cart'], ['Checkout']]} />
+        <Breadcrumbs items={[['Your bag', '/cart'], ['Checkout']]} />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <SplitWords as="h1" inView={false} text="Secure Checkout" className="t-display-md" />
           <p className="flex items-center gap-2 text-[15px] text-text-muted"><LockOutline24 className="size-5" strokeWidth={1.5} /> 256-bit TLS encryption</p>
@@ -247,7 +247,7 @@ export default function Checkout() {
                       </p>
                       {config && !config.stripe && <Notice>Stripe isn’t connected on this store yet, so this option can’t take payments right now.</Notice>}
                       <button type="button" className="btn-dark w-full" onClick={payWithStripe} disabled={loading}>
-                        {loading ? 'Connecting to Stripe…' : `Pay ${formatPrice(totals.total)} with ${current.title.replace('Credit / Debit Card', 'Card')}`}
+                        {loading ? 'Connecting to Stripe…' : `Pay ${formatPrice(totals.total)} with ${current.title.replace('Credit / debit card', 'Card')}`}
                       </button>
                     </>
                   )}
@@ -307,7 +307,7 @@ export default function Checkout() {
                       </div>
                       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={website} onChange={(e) => setWebsite(e.target.value)} />
                       <button type="button" className="btn-dark w-full sm:col-span-2" onClick={placeOrder} disabled={loading}>
-                        {loading ? 'Placing order…' : method === 'cod' ? `Place Order · Pay ${formatPrice(totals.total)} On Delivery` : `Place Order · ${formatPrice(totals.total)}`}
+                        {loading ? 'Placing order…' : method === 'cod' ? `Place order · Pay ${formatPrice(totals.total)} on delivery` : `Place order · ${formatPrice(totals.total)}`}
                       </button>
                     </div>
                   )}

@@ -140,7 +140,7 @@
 @utility t-eyebrow { @apply text-[15px] leading-[1.35] font-medium tracking-[-0.09px] uppercase md:text-eyebrow; }
 @utility t-button-lg { @apply text-[15px] leading-[18px] font-medium tracking-button uppercase md:text-eyebrow; }
 @utility t-body-md { @apply text-body-md leading-6; }
-@utility t-button-md { @apply text-body-md leading-4 font-medium tracking-[-0.24px] capitalize; }
+@utility t-button-md { @apply text-body-md leading-4 font-medium tracking-[-0.24px]; }
 @utility t-label-lg-stat { @apply text-[16px] leading-[1.4] font-normal tracking-[-0.09px] sm:text-eyebrow; }
 @utility t-caption { @apply text-caption leading-none font-medium tracking-[-0.07px] uppercase; }
 

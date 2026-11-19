@@ -17,17 +17,17 @@ const SOCIAL = [
 ]
 
 const PAGES = [
-  ['/about', 'About Us'],
+  ['/about', 'About us'],
   ['/shop', 'Categories'],
   ['/shop', 'Shop'],
   ['/blog', 'Blog'],
-  ['/contact', 'Contact Us'],
+  ['/contact', 'Contact us'],
 ]
 const HELP = [
   ['/faq', 'FAQ'],
-  ['/privacy', 'Privacy Policy'],
-  ['/shipping', 'Shipping & Returns'],
-  ['/terms', 'Terms & Conditions'],
+  ['/privacy', 'Privacy policy'],
+  ['/shipping', 'Shipping & returns'],
+  ['/terms', 'Terms & conditions'],
   ['/license', 'License'],
 ]
 
@@ -46,7 +46,7 @@ export default function Footer() {
               </div>
               <p className="flex items-center gap-1.5 text-paragraph-sm leading-none font-medium tracking-[-0.1px] text-white">
                 <LocationOutline24 strokeWidth={1.5} />
-                <span>Visit Our Store</span>
+                <span>Visit our store</span>
               </p>
             </Reveal>
 
@@ -124,7 +124,7 @@ function Newsletter() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p className="t-title-card">Stay Informed</p>
+        <p className="t-title-card">Stay informed</p>
         <p className="t-body-md text-text-muted">Get the latest on new products, exclusive offers and expert beauty tips.</p>
       </div>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3 sm:flex-row">
@@ -138,7 +138,7 @@ function Newsletter() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email Address"
+          placeholder="Email address"
           aria-invalid={state.status === 'error'}
           aria-describedby="nl-msg"
           className="h-14 min-w-0 flex-1 bg-brand-300 px-5 text-[18px] tracking-[-0.09px] text-brand-900 outline-none placeholder:text-white focus:ring-2 focus:ring-brand-900"
@@ -162,7 +162,7 @@ function InstagramBand() {
       <div
         className="group col-span-2 flex aspect-[2/1] flex-col items-center justify-center gap-4 bg-surface-50 px-5 text-center md:col-span-1 md:aspect-auto md:min-h-[446px]"
       >
-        <span className="text-[32px] leading-none font-medium tracking-[-0.2px] md:text-headline-sm">Follow Us On<br />Instagram</span>
+        <span className="text-[32px] leading-none font-medium tracking-[-0.2px] md:text-headline-sm">Follow us on<br />Instagram</span>
         <InstagramGlyph32 className="size-7 transition-transform duration-500 group-hover:rotate-12" />
       </div>
       {tiles.map((src, i) => (
