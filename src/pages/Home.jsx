@@ -530,7 +530,14 @@ function Reviews() {
           {REVIEWS.map((r, i) => {
             const isOpen = open === i
             return (
-              <Reveal as="li" key={r.name} delay={i * 0.06} className={i > 0 ? 'border-t border-brand-200' : ''}>
+              <Reveal
+                as="li"
+                key={r.name}
+                delay={i * 0.06}
+                className={i > 0 ? 'border-t border-brand-200' : ''}
+                // Mouse users open a review just by hovering; touch users tap.
+                onMouseEnter={() => window.matchMedia('(hover: hover) and (pointer: fine)').matches && setOpen(i)}
+              >
                 <h3>
                   <button
                     type="button"

@@ -34,16 +34,6 @@ export default function ProductCard({ product, image = product.image, index = 0,
         )}
       </Link>
 
-      {/* Quick add — always visible on touch, slides up on hover for mouse users */}
-      <button
-        type="button"
-        onClick={() => addToCart(product.id)}
-        className="absolute right-5 bottom-[78px] flex h-11 items-center gap-2 bg-brand-900 px-4 text-[14px] font-medium text-white transition-all duration-500 [@media(hover:hover)]:translate-y-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
-        aria-label={`Add ${product.name} to bag`}
-      >
-        <PlusOutline24 className="size-4" /> Add to bag
-      </button>
-
       {wishlist && (<button
         type="button"
         onClick={() => toggleWishlist(product.id)}
@@ -56,11 +46,22 @@ export default function ProductCard({ product, image = product.image, index = 0,
         </motion.span>
       </button>)}
 
-      <div className="flex flex-col gap-4">
-        <Link to={`/product/${product.id}`} className="t-title-product w-fit">
-          <span className="link-underline">{product.name}</span>
-        </Link>
-        <p className="text-body-md leading-none tracking-body text-ink-muted">{formatPrice(product.price)}</p>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Link to={`/product/${product.id}`} className="t-title-product w-fit">
+            <span className="link-underline">{product.name}</span>
+          </Link>
+          <p className="text-body-md leading-none tracking-body text-ink-muted">{formatPrice(product.price)}</p>
+        </div>
+        {/* Quick add — always visible on touch; on mouse devices it slides in when the card is hovered */}
+        <button
+          type="button"
+          onClick={() => addToCart(product.id)}
+          className="flex h-11 shrink-0 items-center gap-2 bg-brand-900 px-4 text-[14px] font-medium whitespace-nowrap text-white transition-all duration-500 hover:bg-brand-700 focus-visible:translate-x-0 focus-visible:opacity-100 [@media(hover:hover)]:translate-x-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-x-0 [@media(hover:hover)]:group-hover:opacity-100"
+          aria-label={`Add ${product.name} to bag`}
+        >
+          <PlusOutline24 className="size-4" /> Add to bag
+        </button>
       </div>
     </motion.article>
   )

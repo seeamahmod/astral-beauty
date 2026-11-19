@@ -24,11 +24,22 @@ export default function CheckoutSuccess() {
 
   useEffect(() => {
     // Stripe redirects back here after a successful payment; empty the bag once.
-    if (provider === 'stripe' || provider === 'paypal') clearCart()
+    if (['stripe', 'paypal', 'bkash', 'bank', 'cod'].includes(provider)) clearCart()
     try { sessionStorage.removeItem('astra:receipt') } catch { /* ignore */ }
   }, [provider, clearCart])
 
-  const orderNo = (receipt?.id || params.get('session_id') || '').slice(-10).toUpperCase()
+  const orderNo = (receipt?.ref || params.get('ref') || receipt?.id || params.get('session_id') || '').slice(-12).toUpperCase()
+  const method = receipt?.method || provider
+  const message =
+    method === 'cod'
+      ? 'Your order is confirmed. Please have the exact amount ready — you’ll pay the courier in cash on delivery.'
+      : method === 'bank'
+        ? receipt?.bank
+          ? 'Your order is reserved. Please transfer the total to the account below using your order reference — we’ll ship as soon as it arrives.'
+          : 'Your order is reserved. We’ve emailed our bank details — please use your order reference when you transfer.'
+        : receipt?.method === 'bkash'
+          ? 'Thanks! We’re verifying your bKash transaction and will confirm by email shortly.'
+          : `Your payment${receipt?.provider ? ` via ${receipt.provider}` : ''} was successful.`
 
   return (
     <section className="flex min-h-[75vh] items-center bg-brand-100 py-20">
@@ -42,10 +53,16 @@ export default function CheckoutSuccess() {
         </motion.h1>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.9, ease: EASE }} className="mt-6 flex max-w-xl flex-col items-center gap-3">
           <p className="t-paragraph-sm text-text-muted">
-            Your payment{receipt?.provider ? ` via ${receipt.provider}` : ''} was successful. {receipt?.email ? `A confirmation is on its way to ${receipt.email}.` : 'A confirmation email is on its way.'}
+            {message} {receipt?.email ? `A confirmation is on its way to ${receipt.email}.` : 'A confirmation email is on its way.'}
           </p>
           {orderNo && <p className="t-caption">Order reference #{orderNo}</p>}
           {receipt?.total ? <p className="t-title-card">{formatPrice(receipt.total)}</p> : null}
+          {method === 'bank' && receipt?.bank && (
+            <dl className="mt-4 grid gap-x-8 gap-y-2 bg-white p-6 text-left text-[15px] sm:grid-cols-2">
+              {[['Bank', receipt.bank.bankName], ['Account name', receipt.bank.accountName], ['Account number', receipt.bank.accountNumber], ['Branch', receipt.bank.branch], ['SWIFT', receipt.bank.swift], ['Routing', receipt.bank.routing], ['Reference', orderNo]]
+                .filter(([, v]) => v).map(([k, v]) => (<div key={k}><dt className="text-text-muted">{k}</dt><dd className="font-medium break-all">{v}</dd></div>))}
+            </dl>
+          )}
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-10 flex flex-wrap justify-center gap-3">
           <Link to="/shop" className="btn-dark">Continue Shopping</Link>
