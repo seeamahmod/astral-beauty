@@ -55,27 +55,72 @@ export default function Home() {
 /* ------------------------------------------------------------------ Hero */
 
 function Hero() {
-  const ref = useRef(null)
+  const wrapRef = useRef(null)
+  const sectionRef = useRef(null)
+  const ghostRef = useRef(null)
   const reduce = useReducedMotion()
-  const [desktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const mainY = useTransform(scrollYProgress, [0, 1], [0, -160])
-  const mainRotate = useTransform(scrollYProgress, [0, 1], [-8.67, -2])
-  const smallY = useTransform(scrollYProgress, [0, 1], [0, -320])
-  const smallRotate = useTransform(scrollYProgress, [0, 1], [10, 24])
-  const wordY = useTransform(scrollYProgress, [0, 1], [0, 220])
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, 120])
-  const fade = useTransform(scrollYProgress, [0, 0.6], [1, 0])
+  const [geo, setGeo] = useState(null)
+  const { scrollY } = useScroll()
 
-  // Pointer parallax (mouse / trackpad only — never on touch).
+  // Measure where the image starts (ghost box) and where the viewport sits while the hero is pinned.
+  useEffect(() => {
+    if (reduce) return
+    const measure = () => {
+      const sec = sectionRef.current
+      const ghost = ghostRef.current
+      const wrap = wrapRef.current
+      if (!sec || !ghost || !wrap) return
+      const vw = document.documentElement.clientWidth
+      const vh = window.innerHeight
+      const secH = sec.offsetHeight
+      const stickyTop = Math.min(0, vh - secH)
+      let pLeft = 0
+      let pTop = 0
+      let node = ghost.offsetParent
+      while (node && node !== sec) { pLeft += node.offsetLeft; pTop += node.offsetTop; node = node.offsetParent }
+      const pin = Math.round(vh * 1.2)
+      setGeo({
+        start: { left: ghost.offsetLeft, top: ghost.offsetTop, w: ghost.offsetWidth, h: ghost.offsetHeight },
+        end: { left: -pLeft, top: -stickyTop - pTop, w: vw, h: vh },
+        stickyTop,
+        pre: Math.max(0, secH - vh),
+        pin,
+        wrapTop: wrap.getBoundingClientRect().top + window.scrollY,
+        secH,
+      })
+    }
+    measure()
+    const t = setTimeout(measure, 600) // after fonts and intro settle
+    window.addEventListener('resize', measure)
+    return () => { clearTimeout(t); window.removeEventListener('resize', measure) }
+  }, [reduce])
+
+  const g = geo
+  // 0 -> 1 while the hero is pinned
+  const p = useTransform(scrollY, (y) => (g ? Math.min(1, Math.max(0, (y - g.wrapTop - g.pre) / g.pin)) : 0))
+  // 0 -> 1 across the whole hero (pre-scroll + pin), for the lighter parallax layers
+  const all = useTransform(scrollY, (y) => (g ? Math.min(1, Math.max(0, (y - g.wrapTop) / (g.pre + g.pin))) : 0))
+  const ease = (v) => 1 - Math.pow(1 - v, 2.2)
+  const mix = (a, b, v) => a + (b - a) * ease(v)
+  const left = useTransform(p, (v) => (g ? mix(g.start.left, g.end.left, v) : 0))
+  const top = useTransform(p, (v) => (g ? mix(g.start.top, g.end.top, v) : 0))
+  const width = useTransform(p, (v) => (g ? mix(g.start.w, g.end.w, v) : 0))
+  const height = useTransform(p, (v) => (g ? mix(g.start.h, g.end.h, v) : 0))
+  const rotate = useTransform(p, (v) => -8.67 * (1 - ease(v)))
+  const shadowOpacity = useTransform(p, [0, 0.6], [1, 0])
+  const fade = useTransform(p, [0, 0.45], [1, 0])
+  const smallY = useTransform(all, [0, 1], [0, -260])
+  const smallRotate = useTransform(all, [0, 1], [10, 26])
+  const titleY = useTransform(all, [0, 1], [0, -80])
+  const wordY = useTransform(all, [0, 1], [0, 140])
+
+  // Pointer parallax for the small photo (mouse / trackpad only, never on touch).
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
   const sx = useSpring(mx, { stiffness: 80, damping: 20 })
   const sy = useSpring(my, { stiffness: 80, damping: 20 })
-  const tiltX = useTransform(sx, (v) => v * 18)
-  const tiltY = useTransform(sy, (v) => v * 14)
-  const tiltXInv = useTransform(sx, (v) => v * -30)
-  const tiltYInv = useTransform(sy, (v) => v * -24)
+  const tiltX = useTransform(sx, (v) => v * -30)
+  const tiltY = useTransform(sy, (v) => v * -24)
   const onPointerMove = (e) => {
     if (e.pointerType !== 'mouse' || reduce) return
     const r = e.currentTarget.getBoundingClientRect()
@@ -84,105 +129,116 @@ function Hero() {
   }
 
   const intro = (delay) => ({ initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { duration: 1, ease: EASE, delay } })
+  const mainBox = 'absolute top-6 left-1/2 -ml-[130px] h-[340px] w-[260px] sm:-ml-[150px] sm:h-[400px] sm:w-[300px] lg:top-[422px] lg:-ml-[198px] lg:h-[458px] lg:w-[396px]'
 
   return (
-    <section ref={ref} onPointerMove={onPointerMove} className="relative overflow-hidden bg-brand-100" aria-label="Astrá — Redefining beauty standards">
-      <div className="container-site relative flex flex-col items-center pt-12 pb-0 lg:block lg:h-[956px] lg:pt-0">
-        <motion.div style={{ y: titleY, opacity: fade }} className="relative z-10 text-center lg:absolute lg:top-[57px] lg:left-1/2 lg:w-[649px] lg:-translate-x-1/2">
-          <SplitWords as="h1" inView={false} delay={0.15} text="Redefining Beauty Standards" className="t-display-md text-brand-900" />
-        </motion.div>
-
-        {/* Copy + CTA (right column on desktop) */}
-        <motion.div style={{ opacity: fade }} className="relative z-10 mt-6 flex flex-col items-center gap-8 text-center lg:absolute lg:top-[259px] lg:right-8 min-[1366px]:right-0 lg:mt-0 lg:block lg:w-[308px] lg:text-left">
-          <motion.p {...intro(0.5)} className="max-w-[295px] t-paragraph-sm">
-            Our expert-formulated products enhance your innate beauty.
-          </motion.p>
-          <motion.div {...intro(0.65)} className="lg:mt-[121px]">
-            <Link to="/shop" className="btn-dark group w-[308px] max-w-full">
-              See Our Product Range
-              <ArrowUpRightOutline24 className="size-[18px] transition-transform duration-500 group-hover:rotate-45" />
-            </Link>
+    // The wrapper adds scroll distance; the hero stays pinned while the image grows to fill the screen.
+    <div ref={wrapRef} style={g ? { height: g.secH + g.pin } : undefined}>
+      <section
+        ref={sectionRef}
+        onPointerMove={onPointerMove}
+        style={g ? { top: g.stickyTop } : undefined}
+        className="sticky min-h-svh overflow-hidden bg-brand-100"
+        aria-label="Astrá — Redefining beauty standards"
+      >
+        <div className="container-site relative flex flex-col items-center pt-12 pb-0 lg:block lg:h-[956px] lg:pt-0">
+          <motion.div style={{ y: titleY, opacity: fade }} className="relative z-10 text-center lg:absolute lg:top-[57px] lg:left-1/2 lg:w-[649px] lg:-translate-x-1/2">
+            <SplitWords as="h1" inView={false} delay={0.15} text="Redefining Beauty Standards" className="t-display-md text-brand-900" />
           </motion.div>
-        </motion.div>
 
-        {/* Happy customers */}
-        <motion.div {...intro(0.8)} className="relative z-10 order-last mt-8 mb-6 flex flex-col items-center gap-2 lg:absolute lg:top-[531px] lg:left-8 min-[1366px]:left-0 lg:m-0 lg:w-[209px] lg:items-start">
-          <div className="flex">
-            {[avatar1, avatar2, avatar3].map((a, i) => (
-              <motion.img
-                key={i}
-                src={a}
-                alt=""
-                width="40"
-                height="40"
-                className="-mr-2.5 size-10 rounded-full border-2 border-brand-100 last:mr-0"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 18, delay: 1 + i * 0.1 }}
-              />
-            ))}
-          </div>
-          <p className="t-body-md">99% Happy Customers</p>
-        </motion.div>
-
-        {/* Image stack */}
-        <div className="relative mt-10 h-[400px] w-full max-w-[420px] sm:h-[470px] lg:static lg:mt-0 lg:h-auto lg:max-w-none">
-          <motion.div
-            style={{ x: tiltXInv, y: tiltYInv }}
-            className="absolute top-0 left-0 z-30 h-[130px] w-[106px] sm:h-[150px] sm:w-[124px] lg:top-[132px] lg:left-[110px] lg:h-[180px] lg:w-[148px]"
-          >
-            <motion.div style={{ y: reduce ? 0 : smallY, rotate: smallRotate }} className="h-full w-full">
-              <motion.img
-                src={heroSmall}
-                alt="Smiling woman holding a jar of Astrá cream"
-                fetchPriority="high"
-                initial={{ opacity: 0, scale: 0.6 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1.2, ease: EASE, delay: 0.4 }}
-                className="h-full w-full object-cover shadow-[0_20px_40px_-20px_rgba(69,48,48,0.5)]"
-              />
+          {/* Copy + CTA (right column on desktop) */}
+          <motion.div style={{ opacity: fade }} className="relative z-10 mt-6 flex flex-col items-center gap-8 text-center lg:absolute lg:top-[259px] lg:right-8 min-[1366px]:right-0 lg:mt-0 lg:block lg:w-[308px] lg:text-left">
+            <motion.p {...intro(0.5)} className="max-w-[295px] t-paragraph-sm">
+              Our expert-formulated products enhance your innate beauty.
+            </motion.p>
+            <motion.div {...intro(0.65)} className="lg:mt-[121px]">
+              <Link to="/shop" className="btn-dark group w-[308px] max-w-full">
+                See Our Product Range
+                <ArrowUpRightOutline24 className="size-[18px] transition-transform duration-500 group-hover:rotate-45" />
+              </Link>
             </motion.div>
           </motion.div>
-          <motion.div
-            style={{ x: tiltX, y: tiltY }}
-            className="absolute top-6 left-1/2 z-20 -ml-[130px] h-[340px] w-[260px] sm:-ml-[150px] sm:h-[400px] sm:w-[300px] lg:top-[422px] lg:-ml-[198px] lg:h-[458px] lg:w-[396px]"
-          >
-            <motion.div style={{ y: reduce ? 0 : mainY, rotate: mainRotate }} className="h-full w-full">
-              <motion.img
-                src={heroMain}
-                alt="Woman applying an Astrá serum to her glowing skin"
-                fetchPriority="high"
+
+          {/* Happy customers */}
+          <motion.div style={{ opacity: fade }} className="relative z-10 order-last mt-8 mb-6 lg:absolute lg:top-[531px] lg:left-8 min-[1366px]:left-0 lg:m-0 lg:w-[209px]">
+            <motion.div {...intro(0.8)} className="flex flex-col items-center gap-2 lg:items-start">
+              <div className="flex">
+                {[avatar1, avatar2, avatar3].map((a, i) => (
+                  <motion.img
+                    key={i}
+                    src={a}
+                    alt=""
+                    width="40"
+                    height="40"
+                    className="-mr-2.5 size-10 rounded-full border-2 border-brand-100 last:mr-0"
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 18, delay: 1 + i * 0.1 }}
+                  />
+                ))}
+              </div>
+              <p className="t-body-md">99% Happy Customers</p>
+            </motion.div>
+          </motion.div>
+
+          {/* Image stack */}
+          <div className="relative mt-10 h-[400px] w-full max-w-[420px] sm:h-[470px] lg:static lg:mt-0 lg:h-auto lg:max-w-none">
+            <motion.div style={{ x: tiltX, y: tiltY, opacity: fade }} className="absolute top-0 left-0 z-30 h-[130px] w-[106px] sm:h-[150px] sm:w-[124px] lg:top-[132px] lg:left-[110px] lg:h-[180px] lg:w-[148px]">
+              <motion.div style={{ y: reduce ? 0 : smallY, rotate: smallRotate }} className="h-full w-full">
+                <motion.img
+                  src={heroSmall}
+                  alt="Smiling woman holding a jar of Astrá cream"
+                  fetchPriority="high"
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 1.2, ease: EASE, delay: 0.4 }}
+                  className="h-full w-full object-cover shadow-[0_20px_40px_-20px_rgba(69,48,48,0.5)]"
+                />
+              </motion.div>
+            </motion.div>
+
+            {/* Invisible ghost keeps the design position so the image's starting box can be measured */}
+            <div ref={ghostRef} aria-hidden="true" className={`pointer-events-none invisible ${mainBox}`} />
+
+            <motion.div
+              style={g ? { left, top, width, height, rotate, marginLeft: 0 } : { rotate: -8.67 }}
+              className={`z-40 ${g ? 'absolute' : mainBox}`}
+            >
+              <motion.div
+                className="relative h-full w-full"
                 initial={{ opacity: 0, scale: 0.85 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 1.4, ease: EASE, delay: 0.25 }}
-                className="h-full w-full object-cover shadow-[0_40px_80px_-30px_rgba(69,48,48,0.55)]"
-              />
+              >
+                <motion.span style={{ opacity: shadowOpacity }} className="absolute inset-0 shadow-[0_40px_80px_-30px_rgba(69,48,48,0.55)]" aria-hidden="true" />
+                <img src={heroMain} alt="Woman applying an Astrá serum to her glowing skin" fetchPriority="high" className="relative h-full w-full object-cover" />
+              </motion.div>
             </motion.div>
-          </motion.div>
+          </div>
         </div>
-      </div>
 
-      {/* Giant wordmark */}
-      <motion.div
-        aria-hidden="true"
-        style={{ y: reduce || !desktop ? 0 : wordY }}
-        className="pointer-events-none relative z-0 -mb-[9vw] flex justify-center overflow-hidden leading-none lg:absolute lg:inset-x-0 lg:top-[543px] lg:mt-0"
-      >
-        <p className="flex text-[min(47.5vw,684px)] leading-[0.82] font-medium tracking-[-0.025em] text-brand-900 lg:leading-none">
-          {'Astrá'.split('').map((ch, i) => (
-            <motion.span
-              key={i}
-              className="inline-block"
-              initial={{ y: '100%' }}
-              animate={{ y: '0%' }}
-              transition={{ duration: 1.3, ease: EASE, delay: 0.3 + i * 0.08 }}
-            >
-              {ch}
-            </motion.span>
-          ))}
-        </p>
-      </motion.div>
-    </section>
+        {/* Giant wordmark */}
+        <motion.div
+          aria-hidden="true"
+          style={{ y: reduce ? 0 : wordY, opacity: fade }}
+          className="pointer-events-none relative z-0 -mb-[9vw] flex justify-center overflow-hidden leading-none lg:absolute lg:inset-x-0 lg:top-[543px] lg:mt-0"
+        >
+          <p className="flex text-[min(47.5vw,684px)] leading-[0.82] font-medium tracking-[-0.025em] text-brand-900 lg:leading-none">
+            {'Astrá'.split('').map((ch, i) => (
+              <motion.span
+                key={i}
+                className="inline-block"
+                initial={{ y: '100%' }}
+                animate={{ y: '0%' }}
+                transition={{ duration: 1.3, ease: EASE, delay: 0.3 + i * 0.08 }}
+              >
+                {ch}
+              </motion.span>
+            ))}
+          </p>
+        </motion.div>
+      </section>
+    </div>
   )
 }
 
