@@ -40,7 +40,7 @@ export default function Faq() {
 
   return (
     <>
-      <SplitHero
+      <SplitHero tall
         image={faqImg}
         alt="Woman applying moisturiser from a small jar"
         eyebrow="Help centre"

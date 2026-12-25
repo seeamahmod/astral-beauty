@@ -56,7 +56,7 @@ export default function Contact() {
 
   return (
     <>
-      <SplitHero
+      <SplitHero tall
         image={contactImg}
         alt="Woman in golden-hour light touching her hair"
         eyebrow="Contact us"

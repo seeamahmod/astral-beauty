@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'framer-motion'
 import { getPost, POSTS, formatDate } from '../data/blog.js'
 import { useDocumentTitle } from '../lib/utils.js'
-import { BannerHero } from '../components/PageHero.jsx'
+import { SplitHero } from '../components/PageHero.jsx'
 import { Reveal } from '../components/motion.jsx'
 import { ArrowLeftOutline24, ArrowRightOutline24 } from '../components/icons'
 import NotFound from './NotFound.jsx'
@@ -20,7 +20,7 @@ export default function BlogPost() {
 
   return (
     <>
-      <BannerHero image={post.cover} alt="" eyebrow={`${post.category} · ${formatDate(post.date)}`} title={post.title} crumbs={[['Journal', '/blog'], [post.category]]} />
+      <SplitHero tall image={post.cover} alt="" eyebrow={`${post.category} · ${formatDate(post.date)}`} title={post.title} crumbs={[['Journal', '/blog'], [post.category]]} />
       <article className="bg-white section-y">
         <div className="container-site grid gap-10 lg:grid-cols-[220px_1fr_220px]">
           <aside className="lg:sticky lg:top-28 lg:self-start">

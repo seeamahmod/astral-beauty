@@ -20,7 +20,7 @@ export function Breadcrumbs({ items, light = false }) {
 }
 
 /** Full-bleed parallax banner with a centred title (Elevate-section style). */
-export function BannerHero({ image, alt = '', eyebrow, title, text, crumbs = [], children }) {
+export function BannerHero({ image, alt = '', eyebrow, title, text, crumbs = [], children, imagePosition = 'center' }) {
   const ref = useRef(null)
   const on = useParallaxOn()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
@@ -34,7 +34,7 @@ export function BannerHero({ image, alt = '', eyebrow, title, text, crumbs = [],
         src={image}
         alt={alt}
         fetchPriority="high"
-        style={on ? { y, scale } : undefined}
+        style={{ objectPosition: imagePosition, ...(on ? { y, scale } : {}) }}
         initial={{ clipPath: 'inset(12% 8% 12% 8%)' }}
         animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
         transition={{ duration: 1.4, ease: EASE }}
@@ -53,7 +53,7 @@ export function BannerHero({ image, alt = '', eyebrow, title, text, crumbs = [],
 }
 
 /** Split hero on the blush background: copy left, tall parallax image right. */
-export function SplitHero({ image, alt = '', eyebrow, title, text, crumbs = [], children }) {
+export function SplitHero({ image, alt = '', eyebrow, title, text, crumbs = [], children, tall = false }) {
   return (
     <section className="overflow-hidden bg-brand-100">
       <div className="container-site grid items-end gap-10 pt-10 pb-12 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:pb-[60px]">
@@ -65,7 +65,7 @@ export function SplitHero({ image, alt = '', eyebrow, title, text, crumbs = [], 
           {children}
         </div>
         <motion.div initial={{ rotate: 4, opacity: 0, y: 60 }} animate={{ rotate: -3, opacity: 1, y: 0 }} transition={{ duration: 1.3, ease: EASE, delay: 0.2 }}>
-          <ParallaxImage src={image} alt={alt} eager reveal={false} className="h-[380px] w-full shadow-[0_40px_80px_-30px_rgba(69,48,48,0.5)] sm:h-[480px] lg:h-[560px]" strength={10} />
+          <ParallaxImage src={image} alt={alt} eager reveal={false} anchor="top" className={`w-full shadow-[0_40px_80px_-30px_rgba(69,48,48,0.5)] ${tall ? 'mx-auto h-[440px] max-w-[460px] sm:h-[580px] lg:h-[640px] lg:max-w-none' : 'h-[380px] sm:h-[480px] lg:h-[560px]'}`} strength={tall ? 6 : 10} />
         </motion.div>
       </div>
     </section>

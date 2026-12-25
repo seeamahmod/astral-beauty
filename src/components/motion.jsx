@@ -100,11 +100,12 @@ export function Parallax({ children, speed = 0.15, className, style }) {
 }
 
 /** An image that drifts inside its clipped frame while scrolling, with a curtain reveal. */
-export function ParallaxImage({ src, alt = '', className = '', imgClassName = '', strength = 12, reveal = true, eager = false }) {
+export function ParallaxImage({ src, alt = '', className = '', imgClassName = '', strength = 12, reveal = true, eager = false, anchor = 'center' }) {
+  const top = anchor === 'top'
   const ref = useRef(null)
   const on = useParallaxOn()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], [`-${strength}%`, `${strength}%`])
+  const y = useTransform(scrollYProgress, [0, 1], top ? [`-${strength}%`, '0%'] : [`-${strength}%`, `${strength}%`])
   // Touch screens: the photo settles from a gentle zoom as it scrolls into view.
   const touch = useTouchMotion()
   const zoom = useSpring(useTransform(scrollYProgress, [0, 0.45], [1.2, 1]), SMOOTH)
@@ -123,8 +124,8 @@ export function ParallaxImage({ src, alt = '', className = '', imgClassName = ''
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         draggable="false"
-        style={on ? { y, scale: 1 + (strength * 2.2) / 100 } : touch ? { scale: zoom } : undefined}
-        className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}
+        style={on ? { y, scale: 1 + (strength * (top ? 1.1 : 2.2)) / 100 } : touch ? { scale: zoom } : undefined}
+        className={`absolute inset-0 h-full w-full object-cover ${top ? 'origin-top object-top' : ''} ${imgClassName}`}
       />
     </motion.div>
   )

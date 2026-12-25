@@ -390,7 +390,7 @@ function GallerySlide({ index, n, vw, progress, src, alt, last }) {
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 1, ease: EASE, delay: index * 0.06 }}
     >
-      <motion.img src={src} alt={alt} loading="lazy" decoding="async" draggable="false" style={{ x: imgX, scale: 1.3 }} className="absolute inset-0 h-full w-full object-cover" />
+      <motion.img src={src} alt={alt} loading="lazy" decoding="async" draggable="false" style={{ x: imgX, scale: 1.3 }} className="absolute inset-0 h-full w-full origin-top object-cover object-top" />
     </motion.div>
   )
 }
@@ -725,9 +725,9 @@ function BlogTeaser() {
                     Learn more
                     <ArrowUpRightOutline24 className="transition-transform duration-500 group-hover:rotate-45" strokeWidth={1.5} />
                   </span>
-                  <span className="block h-[200px] w-full overflow-hidden sm:h-[229px] sm:w-[60%] sm:max-w-[399px]">
+                  <span className="block h-[200px] w-full overflow-hidden sm:h-[280px] sm:w-[60%] sm:max-w-[399px]">
                     <Parallax speed={0.05} className="h-[120%] w-full">
-                      <img src={p.img} alt="" loading="lazy" className={`h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-105 ${p.flip ? '-scale-x-100 group-hover:-scale-x-105' : ''}`} />
+                      <img src={p.img} alt="" loading="lazy" className={`h-full w-full object-cover object-[50%_25%] transition-transform duration-[1.2s] group-hover:scale-105 ${p.flip ? '-scale-x-100 group-hover:-scale-x-105' : ''}`} />
                     </Parallax>
                   </span>
                 </span>
