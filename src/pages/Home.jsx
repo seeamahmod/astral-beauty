@@ -215,7 +215,7 @@ function Hero() {
                 transition={{ duration: 1.4, ease: EASE, delay: 0.25 }}
               >
                 <motion.span style={{ opacity: shadowOpacity }} className="absolute inset-0 shadow-[0_40px_80px_-30px_rgba(69,48,48,0.55)]" aria-hidden="true" />
-                <img src={heroMain} alt="Woman applying an Astrál serum to her glowing skin" fetchPriority="high" className="relative h-full w-full object-cover" />
+                <img src={heroMain} alt="Woman applying an Astrál serum to her glowing skin" fetchPriority="high" className="relative h-full w-full object-cover object-[50%_8%]" />
               </motion.div>
             </motion.div>
           </div>

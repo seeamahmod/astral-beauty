@@ -100,7 +100,7 @@ export function Parallax({ children, speed = 0.15, className, style }) {
 }
 
 /** An image that drifts inside its clipped frame while scrolling, with a curtain reveal. */
-export function ParallaxImage({ src, alt = '', className = '', imgClassName = '', strength = 12, reveal = true, eager = false, anchor = 'center' }) {
+export function ParallaxImage({ src, alt = '', className = '', imgClassName = '', strength = 12, reveal = true, eager = false, anchor = 'top' }) {
   const top = anchor === 'top'
   const ref = useRef(null)
   const on = useParallaxOn()
